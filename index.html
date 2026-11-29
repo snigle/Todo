@@ -1,896 +1,1576 @@
-<!doctype html>
-<html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WebAppIA React</title>
-<!-- React & ReactDOM UMD -->
-<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-<!-- Babel Standalone pour JSX -->
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-<!-- CodeMirror & Addons -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldgutter.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldgutter.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/brace-fold.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/xml-fold.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/indent-fold.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
-
-<style>
-:root{--bg:#fff;--fg:#1c1c1e;--mu:#6b6b70;--bd:#d9d9de;--ac:#c15f3c;--sf:#f5f5f7}
-@media(prefers-color-scheme:dark){:root{--bg:#1c1c1e;--fg:#f2f2f4;--mu:#9a9aa1;--bd:#3a3a3f;--ac:#e07a55;--sf:#26262a}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif}
-header{padding:12px 16px;border-bottom:1px solid var(--bd);font-weight:600;width:100%}
-main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;padding:12px;width:100%;max-width:100%;margin:0;box-sizing:border-box}
-@media(max-width:800px){main{grid-template-columns:1fr}}
-section{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:12px}
-section.pv-sec{padding:0;overflow:hidden}
-section.pv-sec h2{padding:12px 12px 0 12px;margin-bottom:8px}
-h2{font-size:13px;margin:0 0 8px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
-input,select,textarea,button{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;width:100%;margin-bottom:6px}
-button{cursor:pointer;width:auto;margin-right:6px}
-section h2 button{width:auto;margin:0;padding:2px 8px;font-size:11px;font-weight:400;text-transform:none;letter-spacing:normal}
-button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
-textarea{font-family:ui-monospace,monospace;font-size:13px;resize:vertical}
-#files div{padding:3px 6px;border-radius:6px;cursor:pointer;font-size:13px;word-break:break-all}
-#files div:hover,#files div.on{background:var(--bd)}
-.M{color:#d08a00}.A{color:#2a9d4a}.D{color:#d33}
-.loader{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu);margin-top:6px}
-.spinner{width:16px;height:16px;border:2px solid var(--bd);border-top-color:var(--ac);border-radius:50%;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-#log{max-height:260px;overflow:auto;font-size:13px}
-#log p{margin:4px 0;white-space:pre-wrap}.tool{color:var(--mu);font-family:ui-monospace,monospace}.ai{color:var(--fg)}.u{color:var(--ac);font-weight:600}
-iframe{width:100%;height:420px;border:none;background:#fff;display:block}
-small{color:var(--mu)}
-#dbg{max-height:360px;overflow:auto;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,monospace}
-#changelog{max-height:300px;overflow:auto;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;font:13px/1.4 system-ui,sans-serif}
-.commit-item{padding:6px 8px;margin-bottom:4px;border-radius:6px;background:var(--sf);border-left:3px solid var(--ac);display:flex;justify-content:space-between;align-items:center;gap:8px}
-.commit-msg{flex-grow:1;word-break:break-all;font-weight:500}
-.commit-meta{color:var(--mu);font-size:11px;white-space:nowrap}
-.d{display:flex;gap:8px;padding:4px 6px;margin-bottom:4px;border-radius:6px;background:var(--sf);border-left:3px solid var(--mu);word-break:break-all;align-items:baseline}
-.d .time{color:var(--mu);font-size:11px;white-space:nowrap;flex-shrink:0}
-.d .tag{font-weight:600;font-size:11px;padding:1px 5px;border-radius:4px;background:var(--bd);white-space:nowrap;flex-shrink:0}
-.d .msg{flex-grow:1;white-space:pre-wrap}
-.d.er{border-left-color:#e53935;background:rgba(229,57,53,0.08)}
-.d.er .tag{background:#e53935;color:#fff}
-.d.wr{border-left-color:#fb8c00;background:rgba(251,140,0,0.08)}
-.d.wr .tag{background:#fb8c00;color:#fff}
-.d.nt{border-left-color:#718096}
-.d.ok{border-left-color:#43a047;background:rgba(67,160,71,0.08)}
-.d.ok .tag{background:#43a047;color:#fff}
-#bd{position:fixed;right:12px;bottom:12px;z-index:9;background:var(--ac);color:#fff;border-radius:20px;padding:8px 14px;font-size:14px;text-decoration:none;box-shadow:0 2px 8px #0005}
-.CodeMirror{border:1px solid var(--bd);border-radius:8px;height:350px;font-family:ui-monospace,monospace;font-size:13px}
-</style>
-</head>
-<body>
-<div id="root"></div>
-
-<script type="text/babel">
-const VERSION="v2.1.4",BUILD="2026-11-28";
-
-// --- GESTIONNAIRE DE LOGS & DEBUG ---
-const D=[];let nerr=0,nid=0;
-const fmt=a=>[].map.call(a,x=>{try{return typeof x==="string"?x:x instanceof Error?(x.stack||x.message):JSON.stringify(x)}catch(e){return String(x)}}).join(" ");
-const cut=(x,n=800)=>x.length>n?x.slice(0,n)+"… ("+x.length+" car.)":x;
-
-function dbg(t,m,c){
-  const time=new Date().toLocaleTimeString("fr-FR");
-  D.push({time,tag:t,msg:m,cls:c||""});
-  if(D.length>500)D.shift();
-  if(c==="er"){nerr++;const b=document.getElementById("bd");if(b)b.textContent="🐞 "+nerr}
-  window.dispatchEvent(new CustomEvent("webappia:dbg",{detail:{D:[...D],nerr}}));
-}
-
-["log","info","warn","error"].forEach(l=>{const o=console[l];console[l]=(...a)=>{o.apply(console,a);dbg("console."+l,fmt(a),l==="error"?"er":l==="warn"?"wr":"")}});
-addEventListener("error",e=>dbg("erreur",e.message+" ("+(e.filename||"").split("/").pop()+":"+e.lineno+")","er"));
-addEventListener("unhandledrejection",e=>dbg("promesse rejetée",fmt([e.reason]),"er"));
-addEventListener("message",e=>{const d=e.data;if(d&&d.__dbg)dbg("aperçu·"+d.l,d.m,d.l==="error"?"er":d.l==="warn"?"wr":"")});
-
-const _f=window.fetch.bind(window);
-window.fetch=async(u,o={})=>{
-  const id=++nid,t0=performance.now(),m=o.method||"GET",sec=()=>Math.round((performance.now()-t0)/1000);
-  dbg("→ #"+id,m+" "+u+(o.body?"\n"+cut(String(o.body),600):""),"nt");
-  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),120000);
-  const hb=setInterval(()=>dbg("… #"+id,"toujours en attente ("+sec()+" s)","wr"),10000);
-  try{const r=await _f(u,{...o,signal:o.signal||ac.signal});clearInterval(hb);clearTimeout(to);
-  dbg("← #"+id+" en-têtes",r.status+" "+r.statusText+" après "+sec()+" s",r.ok?"ok":"er");
-  r.clone().text().then(x=>dbg("← #"+id+" corps",cut(x),r.ok?"nt":"er")).catch(e=>dbg("← #"+id+" corps","illisible : "+e.message,"er"));return r}
-  catch(e){clearInterval(hb);clearTimeout(to);dbg("✖ #"+id,m+" "+u+" — "+(e.name==="AbortError"?"requête annulée":e.message),"er");throw e}
-};
-
-const DBGJS="<script>(function(){var p=function(l,a){try{parent.postMessage({__dbg:1,l:l,m:[].map.call(a,function(x){try{return typeof x===\"string\"?x:(x&&x.stack)||JSON.stringify(x)}catch(e){return String(x)}}).join(\" \"),\"*\")}catch(e){}};[\"log\",\"warn\",\"error\"].forEach(function(l){var o=console[l];console[l]=function(){p(l,arguments);o.apply(console,arguments)}});addEventListener(\"error\",function(e){p(\"error\",[e.message+\" (\"+(e.filename||\"\").split(\"/\").pop()+\":\"+e.lineno+\")\"])});addEventListener(\"unhandledrejection\",function(e){p(\"error\",[String(e.reason)])})})()</scr"+"ipt>";
-
-// --- COMPOSANTS REACT ---
-
-function Header() {
-  return (
-    <header style={{width:"100%"}}>
-      <span style={{fontSize:"1.5rem",fontWeight:700}}>WebAppIA</span>{" "}
-      <span style={{fontSize:"0.75rem",padding:"2px 6px",borderRadius:4,background:"#43a047",color:"#fff"}}>React & CodeMirror OK</span><br/>
-      <span style={{fontSize:"0.8rem",color:"var(--mu)",fontWeight:400}}>Gérer et modifier des webapps GitHub Pages par prompt</span>{" "}
-      <span style={{float:"right",fontWeight:400,color:"var(--mu)",fontSize:13}}>{VERSION} · {BUILD}</span>
-    </header>
-  );
-}
-
-function EditorComponent({cur, fs, onContentChange}) {
-  const textareaRef = React.useRef(null);
-  const editorInstance = React.useRef(null);
-
-  React.useEffect(() => {
-    if (!textareaRef.current) return;
-    if (!editorInstance.current) {
-      editorInstance.current = CodeMirror.fromTextArea(textareaRef.current, {
-        lineNumbers: true,
-        mode: "htmlmixed",
-        theme: "dracula",
-        lineWrapping: true,
-        foldGutter: true,
-        gutters: ["CodeMirror-linenumbers", "CodeMirror-foldgutter"],
-        matchBrackets: true,
-        autoCloseBrackets: true
-      });
-      editorInstance.current.on("change", (inst) => {
-        if (cur) {
-          onContentChange(cur, inst.getValue());
-        }
-      });
-    }
-  }, []);
-
-  React.useEffect(() => {
-    if (!editorInstance.current) return;
-    const val = cur && fs[cur] !== undefined ? fs[cur] : "";
-    if (editorInstance.current.getValue() !== val) {
-      editorInstance.current.setValue(val);
-    }
-    if (cur) {
-      const ext = cur.split('.').pop();
-      let mode = "htmlmixed";
-      if (ext === "js" || ext === "mjs") mode = "javascript";
-      else if (ext === "css") mode = "css";
-      else if (ext === "json") mode = "application/json";
-      editorInstance.current.setOption("mode", mode);
-    }
-  }, [cur, fs]);
-
-  return (
-    <section>
-      <h2>Éditeur <span>{cur ? `— ${cur}` : ""}</span></h2>
-      <textarea ref={textareaRef} rows="14" />
-    </section>
-  );
-}
-
-function App() {
-  const [gt, setGt] = React.useState(()=>localStorage.getItem("gt")||"");
-  const [url, setUrl] = React.useState(()=>localStorage.getItem("url")||"https://generativelanguage.googleapis.com/v1beta/openai");
-  const [ak, setAk] = React.useState(()=>localStorage.getItem("ak")||"");
-  const [model, setModel] = React.useState(()=>localStorage.getItem("model")||"gemini-2.5-flash");
-  const [repo, setRepo] = React.useState(()=>localStorage.getItem("repo")||"VOTRE_UTILISATEUR/VOTRE_DEPOT");
-  const [branch, setBranch] = React.useState(()=>localStorage.getItem("br")||"main");
-  const [newName, setNewName] = React.useState("");
-
-  const [models, setModels] = React.useState(["gemini-2.5-flash"]);
-  const [fs, setFs] = React.useState({});
-  const [orig, setOrig] = React.useState({});
-  const [cur, setCur] = React.useState(null);
-  const [logs, setLogs] = React.useState([]);
-  const [changelog, setChangelog] = React.useState([]);
-  const [loading, setLoading] = React.useState(false);
-  const [loadText, setLoadText] = React.useState("Publication en cours...");
-  const [prompt, setPrompt] = React.useState("");
-  const [screenshot, setScreenshot] = React.useState(null);
-  const [screenshotName, setScreenshotName] = React.useState("");
-  const [fileSearch, setFileSearch] = React.useState("");
-  const [nerr, setNerr] = React.useState(0);
-
-  // Sync inputs to localStorage
-  React.useEffect(()=>{localStorage.setItem("gt", gt)}, [gt]);
-  React.useEffect(()=>{localStorage.setItem("url", url)}, [url]);
-  React.useEffect(()=>{localStorage.setItem("ak", ak)}, [ak]);
-  React.useEffect(()=>{localStorage.setItem("model", model)}, [model]);
-  React.useEffect(()=>{localStorage.setItem("repo", repo)}, [repo]);
-  React.useEffect(()=>{localStorage.setItem("br", branch)}, [branch]);
-
-  // Autosave & Preview update
-  React.useEffect(()=>{
-    try{
-      const state = {fs, orig, cur, repo, branch, time: new Date().toISOString()};
-      localStorage.setItem("webappia_autosave_state", JSON.stringify(state));
-    }catch(e){}
-    updatePreview();
-  }, [fs, cur]);
-
-  // Load initial autosave
-  React.useEffect(()=>{
-    try{
-      const raw = localStorage.getItem("webappia_autosave_state");
-      if(raw){
-        const state = JSON.parse(raw);
-        if(state.fs && Object.keys(state.fs).length > 0) {
-          setFs(state.fs);
-          setOrig(state.orig || {});
-          if(state.cur) setCur(state.cur);
-          else if(state.fs["index.html"]) setCur("index.html");
-          return;
-        }
-      }
-    }catch(e){}
-
-    // Si pas d'autosave, initialiser par défaut avec un clone complet de Google Keep fonctionnel dans index.html
-    const defaultKeepHtml = `<!doctype html>
-<html lang="fr">
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Google Keep Clone</title>
-  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #ffffff;
-      --card-bg: #ffffff;
-      --text: #202124;
-      --subtext: #5f6368;
-      --border: #dadce0;
-      --hover: #f1f3f4;
-      --selected: #feefc3;
-      --primary: #1a73e8;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #202124;
-        --card-bg: #202124;
-        --text: #e8eaed;
-        --subtext: #9aa0a6;
-        --border: #5f6368;
-        --hover: #3c4043;
-        --selected: #342d1f;
-        --primary: #8ab4f8;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keep Clone - Notes & To-Do</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        }
       }
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', sans-serif; }
-    body { background-color: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-    
-    header { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; border-bottom: 1px solid var(--border); background: var(--bg); z-index: 10; }
-    .header-left { display: flex; align-items: center; gap: 16px; }
-    .logo-area { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 500; color: var(--text); }
-    .logo-area span.material-icons-outlined { color: #fbc02d; font-size: 32px; }
-    
-    .search-bar { display: flex; align-items: center; background: var(--hover); border-radius: 8px; padding: 8px 12px; width: 450px; gap: 12px; }
-    .search-bar input { background: transparent; border: none; outline: none; color: var(--text); font-size: 16px; width: 100%; }
-    
-    .main-container { display: flex; flex: 1; overflow: hidden; }
-    aside { width: 280px; padding-top: 8px; border-right: 1px solid transparent; }
-    .nav-item { display: flex; align-items: center; gap: 20px; padding: 12px 24px; border-radius: 0 25px 25px 0; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--text); }
-    .nav-item:hover { background: var(--hover); }
-    .nav-item.active { background: var(--selected); color: #202124; }
-    @media (prefers-color-scheme: dark) { .nav-item.active { color: #e8eaed; } }
-    
-    .content { flex: 1; padding: 24px; overflow-y: auto; display: flex; flex-direction: column; align-items: center; }
-    
-    .note-input-container { width: 100%; max-width: 600px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 32px; transition: box-shadow 0.2s; }
-    .note-input-container.active { box-shadow: 0 3px 10px rgba(0,0,0,0.2); }
-    .note-input-header { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
-    .note-input-header input { width: 100%; background: transparent; border: none; outline: none; font-size: 16px; font-weight: 500; color: var(--text); }
-    .note-input-body { padding: 0 16px 12px 16px; }
-    .note-input-body textarea { width: 100%; background: transparent; border: none; outline: none; font-size: 14px; color: var(--text); resize: none; min-height: 40px; }
-    .note-input-footer { display: flex; justify-content: space-between; align-items: center; padding: 4px 12px 8px 12px; border-top: 1px solid var(--border); }
-    .toolbar-icons { display: flex; gap: 8px; }
-    .icon-btn { background: transparent; border: none; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--subtext); position: relative; }
-    .icon-btn:hover { background: var(--hover); color: var(--text); }
-    
-    .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; width: 100%; max-width: 900px; }
-    .note-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; position: relative; transition: box-shadow 0.2s; display: flex; flex-direction: column; justify-content: space-between; min-height: 120px; }
-    .note-card:hover { box-shadow: 0 1px 3px rgba(0,0,0,0.2); border-color: var(--subtext); }
-    .note-card:hover .card-actions { opacity: 1; }
-    .note-title { font-weight: 500; font-size: 16px; margin-bottom: 8px; word-break: break-word; }
-    .note-desc { font-size: 14px; color: var(--text); white-space: pre-wrap; word-break: break-word; flex: 1; margin-bottom: 12px; }
-    .card-actions { display: flex; justify-content: flex-end; gap: 4px; opacity: 0; transition: opacity 0.2s; }
-    
-    .color-palette { position: absolute; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px; display: flex; gap: 6px; bottom: 45px; left: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.15); z-index: 5; }
-    .color-dot { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 1px solid var(--border); }
-    .color-dot:hover { transform: scale(1.1); }
+  </script>
+  <style>
+    .masonry-grid {
+      column-count: 1;
+      column-gap: 1rem;
+    }
+    @media (min-width: 640px) { .masonry-grid { column-count: 2; } }
+    @media (min-width: 1024px) { .masonry-grid { column-count: 3; } }
+    @media (min-width: 1280px) { .masonry-grid { column-count: 4; } }
+    .masonry-item {
+      break-inside: avoid;
+      margin-bottom: 1rem;
+    }
+    /* Personnalisation de la scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
   </style>
 </head>
-<body>
-  <div id="root"></div>
+<body class="h-full bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100 font-sans antialiased flex flex-col transition-colors duration-200">
 
-  <script type="text/babel">
-    function App() {
-      const [notes, setNotes] = React.useState(() => {
-        try { const saved = localStorage.getItem("keep_notes"); return saved ? JSON.parse(saved) : [
-          { id: 1, title: "Bienvenue sur Keep", content: "Ceci est un clone de Google Keep fonctionnel avec stockage local !", color: "#ffffff", archived: false, trash: false },
-          { id: 2, title: "Idées de projets", content: "- Application météo\\n- To-do list\\n- Éditeur Markdown", color: "#fef69e", archived: false, trash: false }
-        ]; } catch(e) { return []; }
-      });
-      const [search, setSearch] = React.useState("");
-      const [activeTab, setActiveTab] = React.useState("notes");
-      const [isExpanded, setIsExpanded] = React.useState(false);
-      const [title, setTitle] = React.useState("");
-      const [content, setContent] = React.useState("");
-      const [color, setColor] = React.useState("transparent");
-      const [showPaletteFor, setShowPaletteFor] = React.useState(null);
+  <!-- HEADER / NAVBAR -->
+  <header class="sticky top-0 z-40 flex items-center justify-between px-4 py-2 border-b border-zinc-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md">
+    <div class="flex items-center space-x-3">
+      <button id="sidebar-toggle" class="p-2.5 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition" title="Menu principal">
+        <i class="fa-solid fa-bars text-lg"></i>
+      </button>
+      <div class="flex items-center space-x-2 cursor-pointer" onclick="switchView('notes')">
+        <div class="w-9 h-9 bg-amber-500 rounded-lg flex items-center justify-center text-white shadow-md">
+          <i class="fa-solid fa-lightbulb text-lg"></i>
+        </div>
+        <span class="text-xl font-medium tracking-tight">KeepClone</span>
+      </div>
+    </div>
 
-      React.useEffect(() => {
-        localStorage.setItem("keep_notes", JSON.stringify(notes));
-      }, [notes]);
+    <!-- Barre de recherche -->
+    <div class="flex-1 max-w-2xl mx-4">
+      <div class="relative flex items-center bg-zinc-100 dark:bg-zinc-800 rounded-xl hover:shadow-md focus-within:shadow-md focus-within:bg-white dark:focus-within:bg-zinc-800 focus-within:ring-1 focus-within:ring-zinc-300 dark:focus-within:ring-zinc-700 transition">
+        <span class="absolute left-4 text-zinc-400 dark:text-zinc-500">
+          <i class="fa-solid fa-search"></i>
+        </span>
+        <input type="text" id="search-input" placeholder="Rechercher..." class="w-full py-3 pl-12 pr-10 bg-transparent text-sm outline-none placeholder-zinc-400 dark:placeholder-zinc-500">
+        <button id="search-clear" class="absolute right-3 p-1.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hidden" title="Effacer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
 
-      const addNote = () => {
-        if (!title.trim() && !content.trim()) {
-          setIsExpanded(false);
-          return;
-        }
-        const newNote = {
-          id: Date.now(),
-          title,
-          content,
-          color: color === "transparent" ? "" : color,
+    <!-- Actions header -->
+    <div class="flex items-center space-x-1">
+      <button id="view-mode-toggle" class="p-2.5 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition" title="Changer l'affichage (Grille / Liste)">
+        <i class="fa-solid fa-table-cells text-lg" id="view-mode-icon"></i>
+      </button>
+      <button id="theme-toggle" class="p-2.5 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition" title="Changer de thème">
+        <i class="fa-solid fa-moon text-lg" id="theme-icon"></i>
+      </button>
+      <button id="export-import-btn" class="p-2.5 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition" title="Sauvegarder / Restaurer (JSON)">
+        <i class="fa-solid fa-download text-lg"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- APP CONTAINER -->
+  <div class="flex flex-1 overflow-hidden relative">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="w-72 flex-shrink-0 bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-800 flex flex-col transition-all duration-300 absolute md:relative z-30 h-full -translate-x-full md:translate-x-0">
+      <nav class="flex-1 py-3 space-y-1 px-3 overflow-y-auto">
+        <a href="#" data-view="notes" class="nav-item flex items-center px-4 py-3 rounded-r-full rounded-l-xl bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 font-medium text-sm transition">
+          <i class="fa-solid fa-lightbulb w-8 text-lg"></i>
+          <span>Notes</span>
+        </a>
+        <a href="#" data-view="todos" class="nav-item flex items-center px-4 py-3 rounded-r-full rounded-l-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-sm transition">
+          <i class="fa-solid fa-check-square w-8 text-lg"></i>
+          <span>To-Do Listes</span>
+        </a>
+        <a href="#" data-view="reminders" class="nav-item flex items-center px-4 py-3 rounded-r-full rounded-l-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-sm transition">
+          <i class="fa-solid fa-bell w-8 text-lg"></i>
+          <span>Rappels</span>
+        </a>
+
+        <div class="pt-4 pb-2 px-4 text-xs font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider flex justify-between items-center">
+          <span>Étiquettes</span>
+          <button id="manage-labels-btn" class="hover:text-zinc-600 dark:hover:text-zinc-300 text-xs font-normal normal-case">Modifier</button>
+        </div>
+
+        <div id="sidebar-labels-list" class="space-y-0.5">
+          <!-- Injecté dynamiquement -->
+        </div>
+
+        <div class="pt-4 my-2 border-t border-zinc-200 dark:border-zinc-800"></div>
+
+        <a href="#" data-view="archive" class="nav-item flex items-center px-4 py-3 rounded-r-full rounded-l-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-sm transition">
+          <i class="fa-solid fa-box-archive w-8 text-lg"></i>
+          <span>Archive</span>
+        </a>
+        <a href="#" data-view="trash" class="nav-item flex items-center px-4 py-3 rounded-r-full rounded-l-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-sm transition">
+          <i class="fa-solid fa-trash w-8 text-lg"></i>
+          <span>Corbeille</span>
+        </a>
+      </nav>
+
+      <div class="p-4 border-t border-zinc-200 dark:border-zinc-800 text-xs text-zinc-400 dark:text-zinc-500 text-center">
+        KeepClone LocalStorage &bull; v1.0
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 overflow-y-auto p-4 md:p-6 bg-white dark:bg-zinc-900 flex flex-col items-center">
+      <div class="w-full max-w-5xl mx-auto flex flex-col flex-1">
+
+        <!-- ZONE DE CRÉATION DE NOTE (Expandable) -->
+        <div id="note-creator-container" class="w-full max-w-xl mx-auto mb-8 transition-all">
+          <div id="note-creator-collapsed" class="flex items-center justify-between bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg shadow-sm hover:shadow-md px-4 py-3 cursor-pointer transition">
+            <span class="text-zinc-500 dark:text-zinc-400 font-normal">Créer une note...</span>
+            <div class="flex items-center space-x-2 text-zinc-500 dark:text-zinc-400">
+              <button type="button" id="quick-todo-btn" class="p-2 hover:bg-zinc-100 dark:hover:bg-zinc-700 rounded-full transition" title="Liste de tâches">
+                <i class="fa-solid fa-check-square"></i>
+              </button>
+              <button type="button" id="quick-color-btn" class="p-2 hover:bg-zinc-100 dark:hover:bg-zinc-700 rounded-full transition" title="Nouvelle note avec image/couleur">
+                <i class="fa-solid fa-palette"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Formulaire étendu -->
+          <form id="note-creator-expanded" class="hidden bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg shadow-lg overflow-hidden transition">
+            <div id="creator-color-banner" class="p-4 pb-2 flex flex-col bg-white dark:bg-zinc-800 transition-colors">
+              <div class="flex items-center justify-between mb-2">
+                <input type="text" id="creator-title" placeholder="Titre" class="w-full bg-transparent font-medium text-zinc-800 dark:text-zinc-100 outline-none placeholder-zinc-400">
+                <button type="button" id="creator-pin" class="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition p-1" title="Épingler">
+                  <i class="fa-solid fa-thumbtack"></i>
+                </button>
+              </div>
+
+              <!-- Mode Texte -->
+              <textarea id="creator-text" placeholder="Créer une note..." rows="3" class="w-full bg-transparent text-sm text-zinc-700 dark:text-zinc-200 outline-none resize-none placeholder-zinc-400"></textarea>
+
+              <!-- Mode To-Do items (caché par défaut) -->
+              <div id="creator-todos-container" class="hidden space-y-2 mt-2">
+                <div id="creator-todos-list" class="space-y-1.5 max-h-48 overflow-y-auto">
+                  <!-- Tâches dynamiques -->
+                </div>
+                <div class="flex items-center space-x-2 pt-1 border-t border-zinc-200/50 dark:border-zinc-700/50">
+                  <i class="fa-solid fa-plus text-zinc-400 ml-1"></i>
+                  <input type="text" id="new-todo-input" placeholder="Ajouter un élément" class="w-full bg-transparent text-sm outline-none placeholder-zinc-400">
+                </div>
+              </div>
+
+              <!-- Tags sélectionnés -->
+              <div id="creator-tags-preview" class="flex flex-wrap gap-1 mt-2"></div>
+            </div>
+
+            <!-- Barre d'outils de la note en cours de création -->
+            <div class="flex items-center justify-between px-3 py-2 bg-zinc-50 dark:bg-zinc-800/80 border-t border-zinc-200 dark:border-zinc-700 text-xs">
+              <div class="flex items-center space-x-1 relative">
+                <!-- Bouton Rappel -->
+                <button type="button" id="btn-add-reminder" class="p-2 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-700 rounded-full transition relative" title="Me le rappeler">
+                  <i class="fa-regular fa-bell"></i>
+                </button>
+                <!-- Bouton Couleur -->
+                <button type="button" id="btn-palette" class="p-2 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-700 rounded-full transition relative" title="Modifier la couleur">
+                  <i class="fa-solid fa-palette"></i>
+                </button>
+                <!-- Bouton Étiquette -->
+                <button type="button" id="btn-labels" class="p-2 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-700 rounded-full transition relative" title="Changer les étiquettes">
+                  <i class="fa-solid fa-tag"></i>
+                </button>
+                <!-- Bouton Type (Texte / Checkbox) -->
+                <button type="button" id="btn-toggle-type" class="p-2 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-700 rounded-full transition" title="Basculer cases à cocher">
+                  <i class="fa-solid fa-list-check" id="type-toggle-icon"></i>
+                </button>
+              </div>
+
+              <div class="flex items-center space-x-2">
+                <button type="button" id="creator-close-btn" class="px-4 py-1.5 hover:bg-zinc-200/60 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-medium rounded transition">Fermer</button>
+              </div>
+            </div>
+
+            <!-- Popups de sélection (Couleurs, Labels, Rappels) -->
+            <!-- Palette Popover -->
+            <div id="palette-popover" class="hidden absolute z-30 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 shadow-xl rounded-xl p-2 grid grid-cols-4 gap-1.5 w-44">
+              <button type="button" data-color="default" class="w-8 h-8 rounded-full border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-800 hover:scale-110 transition" title="Défaut"></button>
+              <button type="button" data-color="red" class="w-8 h-8 rounded-full bg-red-200 dark:bg-red-950 hover:scale-110 transition" title="Rouge"></button>
+              <button type="button" data-color="orange" class="w-8 h-8 rounded-full bg-orange-200 dark:bg-orange-950 hover:scale-110 transition" title="Orange"></button>
+              <button type="button" data-color="yellow" class="w-8 h-8 rounded-full bg-yellow-200 dark:bg-yellow-950 hover:scale-110 transition" title="Jaune"></button>
+              <button type="button" data-color="green" class="w-8 h-8 rounded-full bg-green-200 dark:bg-green-950 hover:scale-110 transition" title="Vert"></button>
+              <button type="button" data-color="teal" class="w-8 h-8 rounded-full bg-teal-200 dark:bg-teal-950 hover:scale-110 transition" title="Cyan"></button>
+              <button type="button" data-color="blue" class="w-8 h-8 rounded-full bg-blue-200 dark:bg-blue-950 hover:scale-110 transition" title="Bleu"></button>
+              <button type="button" data-color="purple" class="w-8 h-8 rounded-full bg-purple-200 dark:bg-purple-950 hover:scale-110 transition" title="Violet"></button>
+            </div>
+
+            <!-- Labels Popover -->
+            <div id="labels-popover" class="hidden absolute z-30 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 shadow-xl rounded-xl p-3 w-52 space-y-2 text-sm">
+              <div class="font-medium text-xs text-zinc-400 uppercase tracking-wider">Étiquettes de la note</div>
+              <div id="popover-labels-list" class="space-y-1 max-h-40 overflow-y-auto">
+                <!-- Rempli dynamiquement -->
+              </div>
+            </div>
+
+            <!-- Reminder Popover -->
+            <div id="reminder-popover" class="hidden absolute z-30 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 shadow-xl rounded-xl p-3 w-64 space-y-3 text-sm">
+              <div class="font-medium text-xs text-zinc-400 uppercase tracking-wider">Définir un rappel</div>
+              <div class="space-y-2">
+                <div>
+                  <label class="text-xs text-zinc-500">Date et heure</label>
+                  <input type="datetime-local" id="reminder-datetime-input" class="w-full mt-1 px-2 py-1.5 border border-zinc-300 dark:border-zinc-700 rounded bg-transparent text-sm">
+                </div>
+                <div class="flex justify-end space-x-2">
+                  <button type="button" id="reminder-clear-btn" class="px-2.5 py-1 text-xs hover:bg-zinc-100 dark:hover:bg-zinc-700 rounded">Effacer</button>
+                  <button type="button" id="reminder-set-btn" class="px-3 py-1 bg-amber-500 text-white text-xs rounded font-medium">OK</button>
+                </div>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- CONTENEUR DES NOTES (Vues) -->
+        <div id="notes-view-container" class="flex-1 w-full">
+          <!-- Section Épinglées -->
+          <div id="pinned-section" class="mb-8 hidden">
+            <h2 class="text-xs font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-3">Épinglées</h2>
+            <div id="pinned-notes-grid" class="masonry-grid"></div>
+          </div>
+
+          <!-- Section Autres notes -->
+          <div id="others-section" class="mb-8">
+            <h2 id="others-header" class="text-xs font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-3 hidden">Notes</h2>
+            <div id="other-notes-grid" class="masonry-grid"></div>
+          </div>
+
+          <!-- État Vide -->
+          <div id="empty-state" class="hidden flex flex-col items-center justify-center py-20 text-center">
+            <div class="w-24 h-24 bg-zinc-100 dark:bg-zinc-800 rounded-full flex items-center justify-center text-zinc-400 text-4xl mb-4">
+              <i class="fa-solid fa-lightbulb"></i>
+            </div>
+            <h3 class="text-lg font-medium text-zinc-700 dark:text-zinc-300 mb-1">Aucune note pour le moment</h3>
+            <p class="text-sm text-zinc-400 max-w-sm">Les notes que vous ajoutez apparaîtront ici.</p>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL D'ÉDITION DE NOTE -->
+  <div id="edit-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div id="edit-modal-content" class="w-full max-w-xl bg-white dark:bg-zinc-800 rounded-xl shadow-2xl overflow-hidden border border-zinc-200 dark:border-zinc-700 flex flex-col transition-colors">
+      <div id="edit-banner" class="p-4 pb-2 flex flex-col transition-colors">
+        <div class="flex items-center justify-between mb-2">
+          <input type="text" id="edit-title" placeholder="Titre" class="w-full bg-transparent font-medium text-lg text-zinc-800 dark:text-zinc-100 outline-none">
+          <button type="button" id="edit-pin" class="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition p-1" title="Épingler">
+            <i class="fa-solid fa-thumbtack"></i>
+          </button>
+        </div>
+
+        <textarea id="edit-text" placeholder="Créer une note..." rows="4" class="w-full bg-transparent text-sm text-zinc-700 dark:text-zinc-200 outline-none resize-none"></textarea>
+
+        <div id="edit-todos-container" class="hidden space-y-2 mt-2">
+          <div id="edit-todos-list" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+          <div class="flex items-center space-x-2 pt-1 border-t border-zinc-200/50 dark:border-zinc-700/50">
+            <i class="fa-solid fa-plus text-zinc-400 ml-1"></i>
+            <input type="text" id="edit-new-todo-input" placeholder="Ajouter un élément" class="w-full bg-transparent text-sm outline-none placeholder-zinc-400">
+          </div>
+        </div>
+
+        <div id="edit-tags-preview" class="flex flex-wrap gap-1 mt-2"></div>
+        <div id="edit-reminder-preview" class="mt-2"></div>
+      </div>
+
+      <!-- Barre d'outils modal -->
+      <div class="flex items-center justify-between px-4 py-3 bg-zinc-50 dark:bg-zinc-800/80 border-t border-zinc-200 dark:border-zinc-700 text-xs relative">
+        <div class="flex items-center space-x-2">
+          <button type="button" id="edit-btn-reminder" class="p-2 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-700 rounded-full transition" title="Rappel">
+            <i class="fa-regular fa-bell"></i>
+          </button>
+          <button type="button" id="edit-btn-palette" class="p-2 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-700 rounded-full transition" title="Couleur">
+            <i class="fa-solid fa-palette"></i>
+          </button>
+          <button type="button" id="edit-btn-labels" class="p-2 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-700 rounded-full transition" title="Étiquettes">
+            <i class="fa-solid fa-tag"></i>
+          </button>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button type="button" id="edit-close-btn" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-medium rounded-lg transition">Enregistrer</button>
+        </div>
+
+        <!-- Popovers pour le modal -->
+        <div id="edit-palette-popover" class="hidden absolute bottom-12 left-0 z-30 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 shadow-xl rounded-xl p-2 grid grid-cols-4 gap-1.5 w-44">
+          <button type="button" data-color="default" class="w-8 h-8 rounded-full border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-850 hover:scale-110 transition"></button>
+          <button type="button" data-color="red" class="w-8 h-8 rounded-full bg-red-200 dark:bg-red-950 hover:scale-110 transition"></button>
+          <button type="button" data-color="orange" class="w-8 h-8 rounded-full bg-orange-200 dark:bg-orange-950 hover:scale-110 transition"></button>
+          <button type="button" data-color="yellow" class="w-8 h-8 rounded-full bg-yellow-200 dark:bg-yellow-950 hover:scale-110 transition"></button>
+          <button type="button" data-color="green" class="w-8 h-8 rounded-full bg-green-200 dark:bg-green-950 hover:scale-110 transition"></button>
+          <button type="button" data-color="teal" class="w-8 h-8 rounded-full bg-teal-200 dark:bg-teal-950 hover:scale-110 transition"></button>
+          <button type="button" data-color="blue" class="w-8 h-8 rounded-full bg-blue-200 dark:bg-blue-950 hover:scale-110 transition"></button>
+          <button type="button" data-color="purple" class="w-8 h-8 rounded-full bg-purple-200 dark:bg-purple-950 hover:scale-110 transition"></button>
+        </div>
+
+        <div id="edit-labels-popover" class="hidden absolute bottom-12 left-10 z-30 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 shadow-xl rounded-xl p-3 w-52 space-y-2 text-sm">
+          <div class="font-medium text-xs text-zinc-400 uppercase tracking-wider">Étiquettes</div>
+          <div id="edit-popover-labels-list" class="space-y-1 max-h-40 overflow-y-auto"></div>
+        </div>
+
+        <div id="edit-reminder-popover" class="hidden absolute bottom-12 left-0 z-30 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 shadow-xl rounded-xl p-3 w-64 space-y-3 text-sm">
+          <div class="font-medium text-xs text-zinc-400 uppercase tracking-wider">Rappel</div>
+          <div class="space-y-2">
+            <input type="datetime-local" id="edit-reminder-datetime-input" class="w-full px-2 py-1.5 border border-zinc-300 dark:border-zinc-700 rounded bg-transparent text-sm">
+            <div class="flex justify-end space-x-2">
+              <button type="button" id="edit-reminder-clear-btn" class="px-2.5 py-1 text-xs hover:bg-zinc-100 dark:hover:bg-zinc-700 rounded">Effacer</button>
+              <button type="button" id="edit-reminder-set-btn" class="px-3 py-1 bg-amber-500 text-white text-xs rounded font-medium">OK</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GESTION DES ÉTIQUETTES -->
+  <div id="labels-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white dark:bg-zinc-800 rounded-xl shadow-2xl overflow-hidden border border-zinc-200 dark:border-zinc-700 p-5 space-y-4">
+      <h3 class="text-lg font-medium text-zinc-800 dark:text-zinc-100">Modifier les étiquettes</h3>
+      <div class="flex items-center space-x-2">
+        <input type="text" id="new-label-name" placeholder="Créer une nouvelle étiquette" class="flex-1 px-3 py-2 border border-zinc-300 dark:border-zinc-700 rounded-lg text-sm bg-transparent outline-none">
+        <button id="add-label-submit" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-sm font-medium rounded-lg transition">Ajouter</button>
+      </div>
+      <div id="modal-labels-list" class="space-y-2 max-h-48 overflow-y-auto">
+        <!-- Étiquettes existantes -->
+      </div>
+      <div class="flex justify-end pt-2">
+        <button id="close-labels-modal" class="px-4 py-2 bg-zinc-200 dark:bg-zinc-700 hover:bg-zinc-300 dark:hover:bg-zinc-600 text-zinc-700 dark:text-zinc-200 text-sm font-medium rounded-lg transition">Terminé</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EXPORT / IMPORT -->
+  <div id="io-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-zinc-800 rounded-xl shadow-2xl overflow-hidden border border-zinc-200 dark:border-zinc-700 p-5 space-y-4">
+      <h3 class="text-lg font-medium text-zinc-800 dark:text-zinc-100">Sauvegarde & Restauration</h3>
+      <p class="text-sm text-zinc-500 dark:text-zinc-400">Exportez vos notes au format JSON pour les sauvegarder, ou importez un fichier de sauvegarde.</p>
+      
+      <div class="flex flex-col space-y-3 pt-2">
+        <button id="export-json-btn" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-medium rounded-lg transition flex items-center justify-center space-x-2">
+          <i class="fa-solid fa-file-arrow-down"></i>
+          <span>Télécharger la sauvegarde (JSON)</span>
+        </button>
+
+        <label class="w-full py-2.5 bg-zinc-100 dark:bg-zinc-700 hover:bg-zinc-200 dark:hover:bg-zinc-600 text-zinc-700 dark:text-zinc-200 font-medium rounded-lg transition flex items-center justify-center space-x-2 cursor-pointer text-sm">
+          <i class="fa-solid fa-file-arrow-up"></i>
+          <span>Importer une sauvegarde</span>
+          <input type="file" id="import-json-file" accept=".json" class="hidden">
+        </label>
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <button id="close-io-modal" class="px-4 py-2 bg-zinc-200 dark:bg-zinc-700 hover:bg-zinc-300 dark:hover:bg-zinc-600 text-zinc-700 dark:text-zinc-200 text-sm font-medium rounded-lg transition">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION LOGIC -->
+  <script>
+    // --- ÉTAT GLOBAL & STORAGE ---
+    let state = {
+      notes: JSON.parse(localStorage.getItem('keep_notes')) || [
+        {
+          id: '1',
+          title: 'Bienvenue sur KeepClone ! 🎉',
+          text: 'Ceci est une note de démonstration. Vous pouvez créer des notes, des listes de tâches, ajouter des étiquettes, changer les couleurs et définir des rappels.',
+          todos: [],
+          color: 'yellow',
+          pinned: true,
           archived: false,
-          trash: false
+          trashed: false,
+          tags: ['Accueil', 'Astuce'],
+          reminder: null,
+          createdAt: Date.now() - 100000
+        },
+        {
+          id: '2',
+          title: 'Liste de courses 🛒',
+          text: '',
+          todos: [
+            { id: 't1', text: 'Café Arabica', completed: true },
+            { id: 't2', text: 'Chocolat noir 85%', completed: false },
+            { id: 't3', text: 'Lait d’amande', completed: false }
+          ],
+          color: 'green',
+          pinned: false,
+          archived: false,
+          trashed: false,
+          tags: ['Courses'],
+          reminder: null,
+          createdAt: Date.now() - 50000
+        }
+      ],
+      labels: JSON.parse(localStorage.getItem('keep_labels')) || ['Accueil', 'Astuce', 'Courses', 'Travail', 'Idées'],
+      currentView: 'notes', // notes, todos, reminders, archive, trash, label:X
+      searchQuery: '',
+      darkMode: localStorage.getItem('keep_dark') === 'true' || window.matchMedia('(prefers-color-scheme: dark)').matches,
+      viewMode: localStorage.getItem('keep_viewmode') || 'grid' // grid or list
+    };
+
+    function saveState() {
+      localStorage.setItem('keep_notes', JSON.stringify(state.notes));
+      localStorage.setItem('keep_labels', JSON.stringify(state.labels));
+      localStorage.setItem('keep_dark', state.darkMode);
+      localStorage.setItem('keep_viewmode', state.viewMode);
+    }
+
+    // --- COULEURS MAP (Tailwind classes) ---
+    const colorMap = {
+      default: {
+        bg: 'bg-white dark:bg-zinc-800',
+        border: 'border-zinc-200 dark:border-zinc-700',
+        banner: 'bg-white dark:bg-zinc-800'
+      },
+      red: {
+        bg: 'bg-red-50 dark:bg-red-950/40',
+        border: 'border-red-200 dark:border-red-900/50',
+        banner: 'bg-red-50 dark:bg-red-950/40'
+      },
+      orange: {
+        bg: 'bg-orange-50 dark:bg-orange-950/40',
+        border: 'border-orange-200 dark:border-orange-900/50',
+        banner: 'bg-orange-50 dark:bg-orange-950/40'
+      },
+      yellow: {
+        bg: 'bg-amber-50 dark:bg-amber-950/40',
+        border: 'border-amber-200 dark:border-amber-900/50',
+        banner: 'bg-amber-50 dark:bg-amber-950/40'
+      },
+      green: {
+        bg: 'bg-emerald-50 dark:bg-emerald-950/40',
+        border: 'border-emerald-200 dark:border-emerald-900/50',
+        banner: 'bg-emerald-50 dark:bg-emerald-950/40'
+      },
+      teal: {
+        bg: 'bg-teal-50 dark:bg-teal-950/40',
+        border: 'border-teal-200 dark:border-teal-900/50',
+        banner: 'bg-teal-50 dark:bg-teal-950/40'
+      },
+      blue: {
+        bg: 'bg-blue-50 dark:bg-blue-950/40',
+        border: 'border-blue-200 dark:border-blue-900/50',
+        banner: 'bg-blue-50 dark:bg-blue-950/40'
+      },
+      purple: {
+        bg: 'bg-purple-50 dark:bg-purple-950/40',
+        border: 'border-purple-200 dark:border-purple-900/50',
+        banner: 'bg-purple-50 dark:bg-purple-950/40'
+      }
+    };
+
+    // --- INITIALISATION DU THÈME ---
+    function applyTheme() {
+      if (state.darkMode) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('theme-icon').className = 'fa-solid fa-sun text-lg';
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.getElementById('theme-icon').className = 'fa-solid fa-moon text-lg';
+      }
+    }
+    applyTheme();
+
+    // --- ÉTAT CRÉATEUR EN COURS ---
+    let creatorState = {
+      isTodo: false,
+      color: 'default',
+      pinned: false,
+      todos: [],
+      tags: [],
+      reminder: null
+    };
+
+    let editingNoteId = null;
+    let editState = {
+      color: 'default',
+      pinned: false,
+      todos: [],
+      tags: [],
+      reminder: null
+    };
+
+    // --- DOM ELEMENTS ---
+    const sidebar = document.getElementById('sidebar');
+    const sidebarToggle = document.getElementById('sidebar-toggle');
+    const themeToggle = document.getElementById('theme-toggle');
+    const viewModeToggle = document.getElementById('view-mode-toggle');
+    const viewModeIcon = document.getElementById('view-mode-icon');
+    const searchInput = document.getElementById('search-input');
+    const searchClear = document.getElementById('search-clear');
+
+    // Creator elements
+    const creatorCollapsed = document.getElementById('note-creator-collapsed');
+    const creatorExpanded = document.getElementById('note-creator-expanded');
+    const creatorTitle = document.getElementById('creator-title');
+    const creatorText = document.getElementById('creator-text');
+    const creatorPin = document.getElementById('creator-pin');
+    const creatorCloseBtn = document.getElementById('creator-close-btn');
+    const quickTodoBtn = document.getElementById('quick-todo-btn');
+    const quickColorBtn = document.getElementById('quick-color-btn');
+    const creatorColorBanner = document.getElementById('creator-color-banner');
+    const creatorTodosContainer = document.getElementById('creator-todos-container');
+    const creatorTodosList = document.getElementById('creator-todos-list');
+    const newTodoInput = document.getElementById('new-todo-input');
+    const btnToggleType = document.getElementById('btn-toggle-type');
+    const typeToggleIcon = document.getElementById('type-toggle-icon');
+    const creatorTagsPreview = document.getElementById('creator-tags-preview');
+
+    // Creator Popovers
+    const btnPalette = document.getElementById('btn-palette');
+    const palettePopover = document.getElementById('palette-popover');
+    const btnLabels = document.getElementById('btn-labels');
+    const labelsPopover = document.getElementById('labels-popover');
+    const popoverLabelsList = document.getElementById('popover-labels-list');
+    const btnAddReminder = document.getElementById('btn-add-reminder');
+    const reminderPopover = document.getElementById('reminder-popover');
+    const reminderDatetimeInput = document.getElementById('reminder-datetime-input');
+    const reminderSetBtn = document.getElementById('reminder-set-btn');
+    const reminderClearBtn = document.getElementById('reminder-clear-btn');
+
+    // Grids
+    const pinnedSection = document.getElementById('pinned-section');
+    const pinnedNotesGrid = document.getElementById('pinned-notes-grid');
+    const othersSection = document.getElementById('others-section');
+    const otherNotesGrid = document.getElementById('other-notes-grid');
+    const othersHeader = document.getElementById('others-header');
+    const emptyState = document.getElementById('empty-state');
+
+    // Modals
+    const editModal = document.getElementById('edit-modal');
+    const editTitle = document.getElementById('edit-title');
+    const editText = document.getElementById('edit-text');
+    const editPin = document.getElementById('edit-pin');
+    const editCloseBtn = document.getElementById('edit-close-btn');
+    const editBanner = document.getElementById('edit-banner');
+    const editTodosContainer = document.getElementById('edit-todos-container');
+    const editTodosList = document.getElementById('edit-todos-list');
+    const editNewTodoInput = document.getElementById('edit-new-todo-input');
+    const editTagsPreview = document.getElementById('edit-tags-preview');
+    const editReminderPreview = document.getElementById('edit-reminder-preview');
+    const editBtnReminder = document.getElementById('edit-btn-reminder');
+    const editBtnPalette = document.getElementById('edit-btn-palette');
+    const editBtnLabels = document.getElementById('edit-btn-labels');
+    const editPalettePopover = document.getElementById('edit-palette-popover');
+    const editLabelsPopover = document.getElementById('edit-labels-popover');
+    const editPopoverLabelsList = document.getElementById('edit-popover-labels-list');
+    const editReminderPopover = document.getElementById('edit-reminder-popover');
+    const editReminderDatetimeInput = document.getElementById('edit-reminder-datetime-input');
+    const editReminderSetBtn = document.getElementById('edit-reminder-set-btn');
+    const editReminderClearBtn = document.getElementById('edit-reminder-clear-btn');
+
+    // Labels Modal
+    const labelsModal = document.getElementById('labels-modal');
+    const manageLabelsBtn = document.getElementById('manage-labels-btn');
+    const closeLabelsModal = document.getElementById('close-labels-modal');
+    const modalLabelsList = document.getElementById('modal-labels-list');
+    const newLabelName = document.getElementById('new-label-name');
+    const addLabelSubmit = document.getElementById('add-label-submit');
+    const sidebarLabelsList = document.getElementById('sidebar-labels-list');
+
+    // IO Modal
+    const ioModal = document.getElementById('io-modal');
+    const exportImportBtn = document.getElementById('export-import-btn');
+    const closeIoModal = document.getElementById('close-io-modal');
+    const exportJsonBtn = document.getElementById('export-json-btn');
+    const importJsonFile = document.getElementById('import-json-file');
+
+    // --- NAVIGATION & GESTION DES VUES ---
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.preventDefault();
+        const view = item.getAttribute('data-view');
+        switchView(view);
+      });
+    });
+
+    function switchView(view) {
+      state.currentView = view;
+      
+      // Mettre à jour l'UI de la sidebar
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.className = "nav-item flex items-center px-4 py-3 rounded-r-full rounded-l-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-sm transition";
+      });
+      
+      // Activer l'élément correspondant si c'est un lien standard
+      const activeEl = document.querySelector(`.nav-item[data-view="${view}"]`);
+      if (activeEl) {
+        activeEl.className = "nav-item flex items-center px-4 py-3 rounded-r-full rounded-l-xl bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 font-medium text-sm transition";
+      }
+
+      // Afficher / masquer le créateur de notes selon la vue
+      const creatorContainer = document.getElementById('note-creator-container');
+      if (view === 'notes' || view.startsWith('label:')) {
+        creatorContainer.classList.remove('hidden');
+      } else {
+        creatorContainer.classList.add('hidden');
+        closeCreator();
+      }
+
+      renderNotes();
+    }
+
+    // --- SIDEBAR TOGGLE (MOBILE) ---
+    sidebarToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('-translate-x-full');
+    });
+
+    // --- THEME TOGGLE ---
+    themeToggle.addEventListener('click', () => {
+      state.darkMode = !state.darkMode;
+      applyTheme();
+      saveState();
+    });
+
+    // --- VIEW MODE TOGGLE (Grille / Liste) ---
+    viewModeToggle.addEventListener('click', () => {
+      state.viewMode = state.viewMode === 'grid' ? 'list' : 'grid';
+      viewModeIcon.className = state.viewMode === 'grid' ? 'fa-solid fa-table-cells text-lg' : 'fa-solid fa-bars text-lg';
+      saveState();
+      renderNotes();
+    });
+
+    // --- RECHERCHE ---
+    searchInput.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value.trim().toLowerCase();
+      searchClear.classList.toggle('hidden', state.searchQuery === '');
+      renderNotes();
+    });
+
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      state.searchQuery = '';
+      searchClear.classList.add('hidden');
+      renderNotes();
+    });
+
+    // --- CRÉATION DE NOTES (EXPAND / COLLAPSE) ---
+    function openCreator(isTodo = false, color = 'default') {
+      creatorCollapsed.classList.add('hidden');
+      creatorExpanded.classList.remove('hidden');
+      creatorState.isTodo = isTodo;
+      creatorState.color = color;
+      updateCreatorColor();
+      
+      if (isTodo) {
+        creatorTodosContainer.classList.remove('hidden');
+        creatorText.classList.add('hidden');
+        typeToggleIcon.className = 'fa-solid fa-font';
+      } else {
+        creatorTodosContainer.classList.add('hidden');
+        creatorText.classList.remove('hidden');
+        typeToggleIcon.className = 'fa-solid fa-list-check';
+      }
+      creatorTitle.focus();
+    }
+
+    function closeCreator() {
+      creatorExpanded.classList.add('hidden');
+      creatorCollapsed.classList.remove('hidden');
+      creatorTitle.value = '';
+      creatorText.value = '';
+      creatorState = { isTodo: false, color: 'default', pinned: false, todos: [], tags: [], reminder: null };
+      creatorPin.classList.remove('text-amber-500', 'dark:text-amber-400');
+      creatorTodosList.innerHTML = '';
+      updateCreatorColor();
+      updateCreatorTagsPreview();
+      closeAllPopovers();
+    }
+
+    creatorCollapsed.addEventListener('click', () => openCreator(false));
+    quickTodoBtn.addEventListener('click', (e) => { e.stopPropagation(); openCreator(true); });
+    quickColorBtn.addEventListener('click', (e) => { e.stopPropagation(); openCreator(false, 'yellow'); });
+
+    btnToggleType.addEventListener('click', () => {
+      creatorState.isTodo = !creatorState.isTodo;
+      if (creatorState.isTodo) {
+        creatorTodosContainer.classList.remove('hidden');
+        creatorText.classList.add('hidden');
+        typeToggleIcon.className = 'fa-solid fa-font';
+      } else {
+        creatorTodosContainer.classList.add('hidden');
+        creatorText.classList.remove('hidden');
+        typeToggleIcon.className = 'fa-solid fa-list-check';
+      }
+    });
+
+    creatorPin.addEventListener('click', () => {
+      creatorState.pinned = !creatorState.pinned;
+      creatorPin.classList.toggle('text-amber-500', creatorState.pinned);
+      creatorPin.classList.toggle('dark:text-amber-400', creatorState.pinned);
+    });
+
+    creatorCloseBtn.addEventListener('click', saveNewNoteFromCreator);
+
+    // Clic en dehors du créateur pour enregistrer et fermer
+    document.addEventListener('click', (e) => {
+      const creatorContainer = document.getElementById('note-creator-container');
+      if (!creatorContainer.contains(e.target) && !creatorExpanded.classList.contains('hidden')) {
+        saveNewNoteFromCreator();
+      }
+    });
+
+    function saveNewNoteFromCreator() {
+      const title = creatorTitle.value.trim();
+      const text = creatorText.value.trim();
+      const todos = [...creatorState.todos];
+
+      if (title || text || todos.length > 0) {
+        const newNote = {
+          id: Date.now().toString(),
+          title,
+          text,
+          todos,
+          color: creatorState.color,
+          pinned: creatorState.pinned,
+          archived: false,
+          trashed: false,
+          tags: [...creatorState.tags],
+          reminder: creatorState.reminder,
+          createdAt: Date.now()
         };
-        setNotes([newNote, ...notes]);
-        setTitle("");
-        setContent("");
-        setColor("transparent");
-        setIsExpanded(false);
-      };
+        state.notes.unshift(newNote);
+        saveState();
+        renderNotes();
+      }
+      closeCreator();
+    }
 
-      const updateNoteColor = (id, newColor) => {
-        setNotes(notes.map(n => n.id === id ? {...n, color: newColor === "transparent" ? "" : newColor} : n));
-        setShowPaletteFor(null);
-      };
+    // Gestion des todos dans le créateur
+    newTodoInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && newTodoInput.value.trim() !== '') {
+        e.preventDefault();
+        creatorState.todos.push({
+          id: 't_' + Math.random().toString(36).substr(2, 9),
+          text: newTodoInput.value.trim(),
+          completed: false
+        });
+        newTodoInput.value = '';
+        renderCreatorTodos();
+      }
+    });
 
-      const toggleArchive = (id) => {
-        setNotes(notes.map(n => n.id === id ? {...n, archived: !n.archived} : n));
-      };
+    function renderCreatorTodos() {
+      creatorTodosList.innerHTML = '';
+      creatorState.todos.forEach((todo, index) => {
+        const div = document.createElement('div');
+        div.className = 'flex items-center justify-between group py-1';
+        div.innerHTML = `
+          <div class="flex items-center space-x-2 flex-1">
+            <input type="checkbox" ${todo.completed ? 'checked' : ''} onchange="toggleCreatorTodo('${todo.id}')" class="rounded text-amber-500 focus:ring-0">
+            <span class="text-sm ${todo.completed ? 'line-through text-zinc-400' : 'text-zinc-700 dark:text-zinc-200'}">${escapeHtml(todo.text)}</span>
+          </div>
+          <button type="button" onclick="removeCreatorTodo('${todo.id}')" class="text-zinc-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition"><i class="fa-solid fa-xmark"></i></button>
+        `;
+        creatorTodosList.appendChild(div);
+      });
+    }
 
-      const moveToTrash = (id) => {
-        setNotes(notes.map(n => n.id === id ? {...n, trash: true, archived: false} : n));
-      };
+    window.toggleCreatorTodo = function(id) {
+      const t = creatorState.todos.find(item => item.id === id);
+      if (t) { t.completed = !t.completed; renderCreatorTodos(); }
+    };
 
-      const restoreFromTrash = (id) => {
-        setNotes(notes.map(n => n.id === id ? {...n, trash: false} : n));
-      };
+    window.removeCreatorTodo = function(id) {
+      creatorState.todos = creatorState.todos.filter(item => item.id !== id);
+      renderCreatorTodos();
+    };
 
-      const deletePermanent = (id) => {
-        setNotes(notes.filter(n => n.id !== id));
-      };
+    function updateCreatorColor() {
+      const c = colorMap[creatorState.color] || colorMap.default;
+      creatorColorBanner.className = `p-4 pb-2 flex flex-col rounded-t-lg transition-colors ${c.banner}`;
+      creatorExpanded.className = `bg-white dark:bg-zinc-800 border rounded-lg shadow-lg overflow-hidden transition ${c.border}`;
+    }
 
-      const filteredNotes = notes.filter(n => {
-        const matchesSearch = n.title.toLowerCase().includes(search.toLowerCase()) || n.content.toLowerCase().includes(search.toLowerCase());
-        if (!matchesSearch) return false;
-        if (activeTab === "notes") return !n.archived && !n.trash;
-        if (activeTab === "archive") return n.archived && !n.trash;
-        if (activeTab === "trash") return n.trash;
+    function updateCreatorTagsPreview() {
+      creatorTagsPreview.innerHTML = '';
+      creatorState.tags.forEach(tag => {
+        const badge = document.createElement('span');
+        badge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300';
+        badge.innerHTML = `${escapeHtml(tag)} <button type="button" onclick="removeCreatorTag('${tag}')" class="ml-1 hover:text-red-500"><i class="fa-solid fa-xmark"></i></button>`;
+        creatorTagsPreview.appendChild(badge);
+      });
+    }
+
+    window.removeCreatorTag = function(tag) {
+      creatorState.tags = creatorState.tags.filter(t => t !== tag);
+      updateCreatorTagsPreview();
+    };
+
+
+    // --- POPOVERS GESTION (Palette, Labels, Rappel) ---
+    function closeAllPopovers() {
+      palettePopover.classList.add('hidden');
+      labelsPopover.classList.add('hidden');
+      reminderPopover.classList.add('hidden');
+      editPalettePopover.classList.add('hidden');
+      editLabelsPopover.classList.add('hidden');
+      editReminderPopover.classList.add('hidden');
+    }
+
+    btnPalette.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const hidden = palettePopover.classList.contains('hidden');
+      closeAllPopovers();
+      if (hidden) palettePopover.classList.remove('hidden');
+    });
+
+    palettePopover.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        creatorState.color = btn.getAttribute('data-color');
+        updateCreatorColor();
+        palettePopover.classList.add('hidden');
+      });
+    });
+
+    btnLabels.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const hidden = labelsPopover.classList.contains('hidden');
+      closeAllPopovers();
+      if (hidden) {
+        populatePopoverLabels();
+        labelsPopover.classList.remove('hidden');
+      }
+    });
+
+    function populatePopoverLabels() {
+      popoverLabelsList.innerHTML = '';
+      state.labels.forEach(label => {
+        const checked = creatorState.tags.includes(label);
+        const div = document.createElement('label');
+        div.className = 'flex items-center space-x-2 py-1 px-1 rounded hover:bg-zinc-100 dark:hover:bg-zinc-700 cursor-pointer';
+        div.innerHTML = `
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCreatorTagCheck('${label}')" class="rounded text-amber-500">
+          <span class="text-xs text-zinc-700 dark:text-zinc-200">${escapeHtml(label)}</span>
+        `;
+        popoverLabelsList.appendChild(div);
+      });
+    }
+
+    window.toggleCreatorTagCheck = function(label) {
+      if (creatorState.tags.includes(label)) {
+        creatorState.tags = creatorState.tags.filter(t => t !== label);
+      } else {
+        creatorState.tags.push(label);
+      }
+      updateCreatorTagsPreview();
+    };
+
+    btnAddReminder.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const hidden = reminderPopover.classList.contains('hidden');
+      closeAllPopovers();
+      if (hidden) reminderPopover.classList.remove('hidden');
+    });
+
+    reminderSetBtn.addEventListener('click', () => {
+      const val = reminderDatetimeInput.value;
+      if (val) {
+        creatorState.reminder = new Date(val).getTime();
+      }
+      reminderPopover.classList.add('hidden');
+    });
+
+    reminderClearBtn.addEventListener('click', () => {
+      creatorState.reminder = null;
+      reminderDatetimeInput.value = '';
+      reminderPopover.classList.add('hidden');
+    });
+
+
+    // --- RENDU DES NOTES ---
+    function renderNotes() {
+      // Filtrer les notes selon la vue et la recherche
+      let notes = state.notes.filter(note => {
+        // Vue corbeille / archive / normal
+        if (state.currentView === 'trash') {
+          if (!note.trashed) return false;
+        } else if (state.currentView === 'archive') {
+          if (note.trashed || !note.archived) return false;
+        } else if (state.currentView === 'reminders') {
+          if (note.trashed || note.archived || !note.reminder) return false;
+        } else if (state.currentView === 'todos') {
+          if (note.trashed || note.archived || note.todos.length === 0) return false;
+        } else if (state.currentView.startsWith('label:')) {
+          const labelName = state.currentView.split(':')[1];
+          if (note.trashed || note.archived || !note.tags.includes(labelName)) return false;
+        } else {
+          // Vue 'notes' principale
+          if (note.trashed || note.archived) return false;
+        }
+
+        // Recherche
+        if (state.searchQuery) {
+          const q = state.searchQuery;
+          const matchTitle = note.title.toLowerCase().includes(q);
+          const matchText = note.text.toLowerCase().includes(q);
+          const matchTodo = note.todos.some(t => t.text.toLowerCase().includes(q));
+          const matchTag = note.tags.some(t => t.toLowerCase().includes(q));
+          return matchTitle || matchText || matchTodo || matchTag;
+        }
+
         return true;
       });
 
-      const colors = ["transparent", "#f28b82", "#fbbc04", "#fff475", "#ccff90", "#a7ffeb", "#cbf0f8", "#aecbfa", "#d7aefb", "#fdcfe8", "#e8eaed"];
+      // Appliquer le mode d'affichage (grille / liste)
+      const applyViewModeClass = (gridEl) => {
+        if (state.viewMode === 'list') {
+          gridEl.className = 'flex flex-col space-y-3 max-w-xl mx-auto w-full';
+        } else {
+          gridEl.className = 'masonry-grid';
+        }
+      };
+      applyViewModeClass(pinnedNotesGrid);
+      applyViewModeClass(otherNotesGrid);
 
-      return (
-        <div style={{display:"flex", flexDirection:"column", height:"100vh"}}>
-          <header>
-            <div className="header-left">
-              <div className="logo-area">
-                <span className="material-icons-outlined">lightbulb</span>
-                <span>Keep</span>
-              </div>
-            </div>
-            <div className="search-bar">
-              <span className="material-icons-outlined" style={{color:"var(--subtext)"}}>search</span>
-              <input placeholder="Rechercher" value={search} onChange={e => setSearch(e.target.value)} />
-              {search && <span className="material-icons-outlined" style={{cursor:"pointer", color:"var(--subtext)"}} onClick={() => setSearch("")}>close</span>}
-            </div>
-            <div style={{width: 120}}></div>
-          </header>
+      // Séparer épinglées et autres (uniquement dans la vue notes principale ou étiquettes)
+      let pinned = [];
+      let others = [];
 
-          <div className="main-container">
-            <aside>
-              <div className={\`nav-item \${activeTab === "notes" ? "active" : ""}\`} onClick={() => setActiveTab("notes")}>
-                <span className="material-icons-outlined">lightbulb</span>
-                <span>Notes</span>
-              </div>
-              <div className={\`nav-item \${activeTab === "archive" ? "active" : ""}\`} onClick={() => setActiveTab("archive")}>
-                <span className="material-icons-outlined">archive</span>
-                <span>Archive</span>
-              </div>
-              <div className={\`nav-item \${activeTab === "trash" ? "active" : ""}\`} onClick={() => setActiveTab("trash")}>
-                <span className="material-icons-outlined">delete</span>
-                <span>Corbeille</span>
-              </div>
-            </aside>
+      if (state.currentView === 'notes' || state.currentView.startsWith('label:')) {
+        pinned = notes.filter(n => n.pinned);
+        others = notes.filter(n => !n.pinned);
+      } else {
+        others = notes;
+      }
 
-            <div className="content">
-              {activeTab === "notes" && (
-                <div className={\`note-input-container \${isExpanded ? "active" : ""}\`} style={{background: color === "transparent" ? "var(--card-bg)" : color}}>
-                  {isExpanded && (
-                    <div className="note-input-header">
-                      <input placeholder="Titre" value={title} onChange={e => setTitle(e.target.value)} style={{background: "transparent"}} />
-                      <span className="material-icons-outlined" style={{cursor:"pointer", color:"var(--subtext)"}}>push_pin</span>
-                    </div>
-                  )}
-                  <div className="note-input-body">
-                    <textarea 
-                      placeholder="Créer une note..." 
-                      value={content} 
-                      onFocus={() => setIsExpanded(true)} 
-                      onChange={e => setContent(e.target.value)} 
-                    />
-                  </div>
-                  {isExpanded && (
-                    <div className="note-input-footer">
-                      <div className="toolbar-icons" style={{position:"relative"}}>
-                        <button className="icon-btn" onClick={() => setShowPaletteFor(showPaletteFor === "main" ? null : "main")} title="Changer de couleur">
-                          <span className="material-icons-outlined">palette</span>
-                        </button>
-                        {showPaletteFor === "main" && (
-                          <div className="color-palette">
-                            {colors.map(c => (
-                              <div key={c} className="color-dot" style={{background: c === "transparent" ? "var(--card-bg)" : c}} onClick={() => { setColor(c); setShowPaletteFor(null); }} />
-                            ))}
-                          </div>
-                        )}
-                        <button className="icon-btn" title="Archiver"><span className="material-icons-outlined">archive</span></button>
-                      </div>
-                      <button style={{background:"transparent", border:"none", fontWeight:500, cursor:"pointer", padding:"8px 16px", color:"var(--text)"}} onClick={addNote}>Fermer</button>
-                    </div>
-                  )}
-                </div>
-              )}
+      // Rendu HTML
+      pinnedNotesGrid.innerHTML = '';
+      otherNotesGrid.innerHTML = '';
 
-              <div className="notes-grid">
-                {filteredNotes.map(note => (
-                  <div key={note.id} className="note-card" style={{background: note.color || "var(--card-bg)"}}>
-                    <div>
-                      {note.title && <div className="note-title">{note.title}</div>}
-                      <div className="note-desc">{note.content}</div>
-                    </div>
-                    <div className="card-actions" style={{position:"relative"}}>
-                      <button className="icon-btn" onClick={() => setShowPaletteFor(showPaletteFor === note.id ? null : note.id)} title="Couleur">
-                        <span className="material-icons-outlined" style={{fontSize:18}}>palette</span>
-                      </button>
-                      {showPaletteFor === note.id && (
-                        <div className="color-palette">
-                          {colors.map(c => (
-                            <div key={c} className="color-dot" style={{background: c === "transparent" ? "var(--card-bg)" : c}} onClick={() => updateNoteColor(note.id, c)} />
-                          ))}
-                        </div>
-                      )}
-                      {activeTab === "trash" ? (
-                        <>
-                          <button className="icon-btn" onClick={() => restoreFromTrash(note.id)} title="Restaurer"><span className="material-icons-outlined" style={{fontSize:18}}>restore_from_trash</span></button>
-                          <button className="icon-btn" onClick={() => deletePermanent(note.id)} title="Supprimer définitivement"><span className="material-icons-outlined" style={{fontSize:18}}>delete_forever</span></button>
-                        </>
-                      ) : (
-                        <>
-                          <button className="icon-btn" onClick={() => toggleArchive(note.id)} title={note.archived ? "Désarchiver" : "Archiver"}>
-                            <span className="material-icons-outlined" style={{fontSize:18}}>{note.archived ? "unarchive" : "archive"}</span>
-                          </button>
-                          <button className="icon-btn" onClick={() => moveToTrash(note.id)} title="Supprimer">
-                            <span className="material-icons-outlined" style={{fontSize:18}}>delete</span>
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+      if (pinned.length > 0 && (state.currentView === 'notes' || state.currentView.startsWith('label:'))) {
+        pinnedSection.classList.remove('hidden');
+        othersHeader.classList.remove('hidden');
+        pinned.forEach(note => pinnedNotesGrid.appendChild(createNoteCard(note)));
+      } else {
+        pinnedSection.classList.add('hidden');
+        othersHeader.classList.add('hidden');
+      }
+
+      if (others.length > 0) {
+        othersSection.classList.remove('hidden');
+        others.forEach(note => otherNotesGrid.appendChild(createNoteCard(note)));
+      } else {
+        othersSection.classList.add('hidden');
+      }
+
+      // État vide
+      const totalVisible = pinned.length + others.length;
+      emptyState.classList.toggle('hidden', totalVisible > 0);
+
+      renderSidebarLabels();
+    }
+
+    // --- CRÉATION DE LA CARTE NOTE (DOM) ---
+    function createNoteCard(note) {
+      const card = document.createElement('div');
+      card.className = `masonry-item group relative rounded-xl border transition-all hover:shadow-lg flex flex-col justify-between overflow-hidden ${colorMap[note.color || 'default'].bg} ${colorMap[note.color || 'default'].border}`;
+
+      // Contenu principal cliquable pour édition
+      const inner = document.createElement('div');
+      inner.className = 'p-4 cursor-pointer flex-1';
+      inner.onclick = () => openEditModal(note.id);
+
+      // Titre
+      if (note.title) {
+        const titleEl = document.createElement('h3');
+        titleEl.className = 'font-medium text-zinc-800 dark:text-zinc-100 mb-1 break-words';
+        titleEl.textContent = note.title;
+        inner.appendChild(titleEl);
+      }
+
+      // Texte
+      if (note.text) {
+        const textEl = document.createElement('p');
+        textEl.className = 'text-sm text-zinc-600 dark:text-zinc-300 whitespace-pre-wrap break-words mb-2';
+        textEl.textContent = note.text;
+        inner.appendChild(textEl);
+      }
+
+      // Todos
+      if (note.todos && note.todos.length > 0) {
+        const todoListEl = document.createElement('div');
+        todoListEl.className = 'space-y-1 my-2';
+        note.todos.forEach(todo => {
+          const tRow = document.createElement('div');
+          tRow.className = 'flex items-center space-x-2 text-sm';
+          tRow.innerHTML = `
+            <input type="checkbox" ${todo.completed ? 'checked' : ''} onclick="event.stopPropagation(); toggleCardTodo('${note.id}', '${todo.id}')" class="rounded text-amber-500 focus:ring-0 cursor-pointer">
+            <span class="${todo.completed ? 'line-through text-zinc-400' : 'text-zinc-700 dark:text-zinc-200'} truncate">${escapeHtml(todo.text)}</span>
+          `;
+          todoListEl.appendChild(tRow);
+        });
+        inner.appendChild(todoListEl);
+      }
+
+      // Badges (Tags & Rappel)
+      const badgesEl = document.createElement('div');
+      badgesEl.className = 'flex flex-wrap gap-1.5 mt-3';
+
+      if (note.reminder) {
+        const remBadge = document.createElement('span');
+        remBadge.className = 'inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-xs font-medium bg-zinc-200/80 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300';
+        remBadge.innerHTML = `<i class="fa-regular fa-clock mr-1"></i> ${formatReminderDate(note.reminder)}`;
+        badgesEl.appendChild(remBadge);
+      }
+
+      if (note.tags && note.tags.length > 0) {
+        note.tags.forEach(tag => {
+          const tagBadge = document.createElement('span');
+          tagBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-zinc-200/80 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300';
+          tagBadge.textContent = tag;
+          badgesEl.appendChild(tagBadge);
+        });
+      }
+      if (badgesEl.children.length > 0) {
+        inner.appendChild(badgesEl);
+      }
+
+      card.appendChild(inner);
+
+      // Bouton épingler (visible au survol ou si épinglé)
+      if (state.currentView !== 'trash' && state.currentView !== 'archive') {
+        const pinBtn = document.createElement('button');
+        pinBtn.className = `absolute top-3 right-3 p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition ${note.pinned ? 'text-amber-500 opacity-100' : 'text-zinc-400 opacity-0 group-hover:opacity-100'}`;
+        pinBtn.title = note.pinned ? 'Détacher' : 'Épingler';
+        pinBtn.innerHTML = '<i class="fa-solid fa-thumbtack"></i>';
+        pinBtn.onclick = (e) => { e.stopPropagation(); togglePinNote(note.id); };
+        card.appendChild(pinBtn);
+      }
+
+      // Barre d'actions du bas de carte
+      const toolbar = document.createElement('div');
+      toolbar.className = 'flex items-center justify-between px-3 py-2 border-t border-zinc-200/50 dark:border-zinc-700/50 opacity-0 group-hover:opacity-100 transition text-zinc-500 dark:text-zinc-400 text-sm';
+      
+      if (note.trashed) {
+        // Actions corbeille (Restaurer / Supprimer définitivement)
+        toolbar.innerHTML = `
+          <button onclick="restoreNote('${note.id}')" class="hover:text-zinc-800 dark:hover:text-zinc-200 p-1" title="Restaurer"><i class="fa-solid fa-trash-arrow-up"></i></button>
+          <button onclick="deleteForever('${note.id}')" class="hover:text-red-500 p-1" title="Supprimer définitivement"><i class="fa-solid fa-xmark"></i></button>
+        `;
+      } else if (note.archived) {
+        // Actions archive
+        toolbar.innerHTML = `
+          <button onclick="unarchiveNote('${note.id}')" class="hover:text-zinc-800 dark:hover:text-zinc-200 p-1" title="Désarchiver"><i class="fa-solid fa-box-open"></i></button>
+          <button onclick="trashNote('${note.id}')" class="hover:text-red-500 p-1" title="Mettre à la corbeille"><i class="fa-solid fa-trash"></i></button>
+        `;
+      } else {
+        // Actions normales
+        toolbar.innerHTML = `
+          <div class="flex items-center space-x-1">
+            <button onclick="quickAddReminder('${note.id}')" class="p-1.5 hover:bg-black/5 dark:hover:bg-white/10 rounded-full" title="Rappel"><i class="fa-regular fa-bell"></i></button>
+            <button onclick="openColorPickerCard(event, '${note.id}')" class="p-1.5 hover:bg-black/5 dark:hover:bg-white/10 rounded-full" title="Couleur"><i class="fa-solid fa-palette"></i></button>
+            <button onclick="archiveNote('${note.id}')" class="p-1.5 hover:bg-black/5 dark:hover:bg-white/10 rounded-full" title="Archiver"><i class="fa-solid fa-box-archive"></i></button>
           </div>
-        </div>
-      );
+          <button onclick="trashNote('${note.id}')" class="p-1.5 hover:bg-black/5 dark:hover:bg-white/10 rounded-full" title="Supprimer"><i class="fa-solid fa-trash"></i></button>
+        `;
+      }
+
+      card.appendChild(toolbar);
+      return card;
     }
 
-    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
-  </script>
-</body>
-</html>`;
-
-    const initialFs = { "index.html": defaultKeepHtml };
-    setFs(initialFs);
-    setOrig(initialFs);
-    setCur("index.html");
-  }, []);
-
-  const handleLoadStatic = async (token, targetRepo, targetBranch) => {
-    try {
-      addLog("Chargement automatique du dépôt...", "tool");
-      const [o, r] = targetRepo.trim().split("/");
-      const repoPath = `/repos/${o}/${r}`;
-      const ghHeaders = (raw=false) => ({
-        Authorization: "Bearer "+token.trim(),
-        Accept: raw ? "application/vnd.github.raw+json" : "application/vnd.github+json",
-        "Content-Type": "application/json"
-      });
-
-      const t = await fetch("https://api.github.com"+repoPath+"/git/trees/"+targetBranch+"?recursive=1", {headers: ghHeaders()}).then(r=>r.json());
-      if(!t.tree) return;
-      const l = t.tree.filter(x=>x.type==="blob"&&/\.(html?|css|m?js|json|md|txt|svg|xml)$/i.test(x.path)&&x.size<200000).slice(0,80);
-      const newFs = {};
-      await Promise.all(l.map(async f=>{
-        newFs[f.path] = await fetch("https://api.github.com"+repoPath+"/contents/"+encodeURI(f.path)+"?ref="+targetBranch, {headers: ghHeaders(true)}).then(r=>r.text());
-      }));
-      setFs(newFs);
-      setOrig({...newFs});
-      if(newFs["index.html"]) setCur("index.html");
-      else if(l.length) setCur(l[0].path);
-      addLog(l.length+" fichiers chargés automatiquement.", "tool");
-    } catch(err) {
-      addLog("Erreur chargement auto : " + err.message, "er");
-    }
-  };
-
-  const addLog = (text, cls="") => {
-    setLogs(prev=>[...prev, {text, cls}]);
-  };
-
-  const updatePreview = () => {
-    let h = fs["index.html"];
-    const pv = document.getElementById("pv");
-    if(!pv) return;
-    if(h == null){ pv.srcdoc = "Pas d'index.html"; return; }
-    const n = p => p.replace(/^\.?\//,"");
-    h = h.replace(/<link[^>]*>/g, m => {
-      const x = m.match(/href=["']([^"':]+)["']/);
-      return /stylesheet/.test(m) && x && fs[n(x[1])] != null ? "<style>"+fs[n(x[1])]+"</style>" : m;
-    });
-    h = h.replace(/<script([^>]*?)\ssrc=["']([^"':]+)["']([^>]*)><\/script>/g, (m, a, p, b) => 
-      fs[n(p)] != null ? `<script${a}${b}>`+fs[n(p)].replace(/<\/script/g,"<\\/script")+"</scr"+"ipt>" : m
-    );
-    const inject = "<style>body{margin:0!important}</style>"+DBGJS;
-    pv.srcdoc = /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, m => m + inject) : inject + h;
-  };
-
-  const getGhHeaders = (raw=false) => ({
-    Authorization: "Bearer "+gt.trim(),
-    Accept: raw ? "application/vnd.github.raw+json" : "application/vnd.github+json",
-    "Content-Type": "application/json"
-  });
-
-  const getRepoPath = () => {
-    const [o, r] = repo.trim().split("/");
-    return `/repos/${o}/${r}`;
-  };
-
-  const handleLoad = async () => {
-    addLog("Chargement…", "tool");
-    const ref = await fetch("https://api.github.com"+getRepoPath()+"/git/ref/heads/"+branch.trim(), {headers: getGhHeaders()}).then(r=>{if(!r.ok)throw new Error("Ref err");return r.json()});
-    const t = await fetch("https://api.github.com"+getRepoPath()+"/git/trees/"+branch.trim()+"?recursive=1", {headers: getGhHeaders()}).then(r=>r.json());
-    const l = t.tree.filter(x=>x.type==="blob"&&/\.(html?|css|m?js|json|md|txt|svg|xml)$/i.test(x.path)&&x.size<200000).slice(0,80);
-    const newFs = {};
-    await Promise.all(l.map(async f=>{
-      newFs[f.path] = await fetch("https://api.github.com"+getRepoPath()+"/contents/"+encodeURI(f.path)+"?ref="+branch.trim(), {headers: getGhHeaders(true)}).then(r=>r.text());
-    }));
-    setFs(newFs);
-    setOrig({...newFs});
-    if(newFs["index.html"]) setCur("index.html");
-    else if(l.length) setCur(l[0].path);
-    addLog(l.length+" fichiers chargés.", "tool");
-    loadChangelog();
-  };
-
-  const loadChangelog = async () => {
-    try{
-      const res = await fetch("https://api.github.com"+getRepoPath()+"/commits?sha="+branch.trim()+"&per_page=15", {headers: getGhHeaders()});
-      if(!res.ok) return;
-      const commits = await res.json();
-      const list = commits.map(c=>({
-        msg: c.commit.message.split("\n")[0],
-        date: new Date(c.commit.author.date).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}),
-        sha: c.sha.slice(0,7)
-      }));
-      setChangelog(list);
-    }catch(e){}
-  };
-
-  const handleCreateRepo = async () => {
-    if(!newName.trim()) return;
-    const u = await fetch("https://api.github.com/user/repos", {method:"POST", headers:getGhHeaders(), body:JSON.stringify({name:newName, auto_init:true, description:"WebAppIA"})}).then(r=>r.json());
-    await new Promise(r=>setTimeout(r,1500));
-    try{
-      await fetch(`https://api.github.com/repos/${u.full_name}/pages`, {method:"POST", headers:getGhHeaders(), body:JSON.stringify({source:{branch:u.default_branch, path:"/"}})});
-    }catch(e){}
-    setRepo(u.full_name);
-    setBranch(u.default_branch);
-    handleLoad();
-  };
-
-  const handleCommit = async () => {
-    const ch = [...new Set([...Object.keys(fs),...Object.keys(orig)])].filter(p=>fs[p]!==orig[p]);
-    if(!ch.length){ addLog("Rien à publier.", "tool"); return; }
-    setLoading(true);
-    setLoadText("Génération du message de commit par l'IA...");
-    try{
-      const ref = await fetch("https://api.github.com"+getRepoPath()+"/git/ref/heads/"+branch.trim(), {headers: getGhHeaders()}).then(r=>r.json());
-      const latestSha = ref.object.sha;
-      let vnum="v1.0.0";
-      if("index.html" in fs){
-        const m = fs["index.html"].match(/VERSION\s*=\s*["'](v?(\d+)\.(\d+)(?:\.(\d+))?)["']/i);
-        if(m){
-          const maj=parseInt(m[2]), min=parseInt(m[3]), pat=(m[4]?parseInt(m[4]):0)+1;
-          vnum=`v${maj}.${min}.${pat}`;
-          setFs(prev => ({...prev, "index.html": prev["index.html"].replace(m[1], vnum)}));
+    window.toggleCardTodo = function(noteId, todoId) {
+      const note = state.notes.find(n => n.id === noteId);
+      if (note) {
+        const todo = note.todos.find(t => t.id === todoId);
+        if (todo) {
+          todo.completed = !todo.completed;
+          saveState();
+          renderNotes();
         }
       }
-
-      let commitMsg = "Mise à jour (" + vnum + ")";
-      if (ak.trim() && model) {
-        try {
-          const diffSummary = ch.map(p => `- ${p}`).join("\n");
-          const aiRes = await fetch(url.replace(/\/$/,"")+"/chat/completions", {
-            method: "POST",
-            headers: {Authorization: "Bearer "+ak.trim(), "Content-Type": "application/json"},
-            body: JSON.stringify({
-              model,
-              messages: [
-                {role: "system", content: "Tu génères un message de commit git court, concis et en français (max 60 caractères) décrivant ces modifications de fichiers pour une webapp."},
-                {role: "user", content: "Fichiers modifiés ou ajoutés :\n" + diffSummary}
-              ],
-              max_tokens: 50
-            })
-          });
-          const aiData = await aiRes.json();
-          const generated = aiData.choices?.[0]?.message?.content?.trim();
-          if (generated) {
-            commitMsg = generated.replace(/^["']|["']$/g, "") + " (" + vnum + ")";
-          }
-        } catch (e) {}
-      }
-
-      setLoadText("Publication en cours...");
-      const hc = await fetch("https://api.github.com"+getRepoPath()+"/git/commits/"+latestSha, {headers: getGhHeaders()}).then(r=>r.json());
-      const tree = [];
-      for(const p of ch){
-        if(p in fs){
-          const b = await fetch("https://api.github.com"+getRepoPath()+"/git/blobs", {method:"POST", headers: getGhHeaders(), body: JSON.stringify({content: fs[p], encoding: "utf-8"})}).then(r=>r.json());
-          tree.push({path: p, mode: "100644", type: "blob", sha: b.sha});
-        }else{
-          tree.push({path: p, mode: "100644", type: "blob", sha: null});
-        }
-      }
-      const nt = await fetch("https://api.github.com"+getRepoPath()+"/git/trees", {method:"POST", headers: getGhHeaders(), body: JSON.stringify({base_tree: hc.tree.sha, tree})}).then(r=>r.json());
-      const nc = await fetch("https://api.github.com"+getRepoPath()+"/git/commits", {method:"POST", headers: getGhHeaders(), body: JSON.stringify({message: commitMsg, tree: nt.sha, parents: [latestSha]})}).then(r=>r.json());
-      await fetch("https://api.github.com"+getRepoPath()+"/git/refs/heads/"+branch.trim(), {method:"PATCH", headers: getGhHeaders(), body: JSON.stringify({sha: nc.sha})});
-      setOrig({...fs});
-      addLog(`✔ Publié : ${commitMsg}`, "tool");
-      loadChangelog();
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleListModels = async () => {
-    const r = await fetch(url.replace(/\/$/,"")+"/models", {headers:{Authorization:"Bearer "+ak.trim()}});
-    const j = await r.json();
-    const ids = (j.data||j.models||[]).map(x=>(x.id||x.name||"").replace(/^models\//,""));
-    const bad = /(tts|image|embed|live|audio|vision|robotics|computer|learnlm|aqa|imagen|veo|gemma|native|transcribe|omni|nano|decision|genie|antigravity|research|customtools|lyria)/i;
-    const sorted = ids.filter(n=>/^gemini/.test(n)&&/flash|lite|pro/.test(n)&&!bad.test(n));
-    if(sorted.length){ setModels(sorted); setModel(sorted[0]); }
-  };
-
-  const handleScreenshotChange = (e) => {
-    const file = e.target.files[0];
-    if(!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      setScreenshot(ev.target.result);
-      setScreenshotName(file.name);
     };
-    reader.readAsDataURL(file);
-  };
 
-  const handleScreenshotClear = () => {
-    setScreenshot(null);
-    setScreenshotName("");
-  };
+    window.togglePinNote = function(noteId) {
+      const note = state.notes.find(n => n.id === noteId);
+      if (note) {
+        note.pinned = !note.pinned;
+        saveState();
+        renderNotes();
+      }
+    };
 
-  const [msgs, setMsgs] = React.useState([]);
+    window.archiveNote = function(noteId) {
+      const note = state.notes.find(n => n.id === noteId);
+      if (note) {
+        note.archived = true;
+        note.pinned = false;
+        saveState();
+        renderNotes();
+      }
+    };
 
-  const runAgentTool = (name, i) => {
-    if(name==="list_files") return Object.keys(fs).join("\n")||"(vide)";
-    if(name==="search") return Object.entries(fs).flatMap(([p,c])=>c.split("\n").map((l,k)=>l.includes(i.query)?`${p}:${k+1}: ${l.trim()}`:null).filter(Boolean)).slice(0,50).join("\n")||"Aucun résultat";
-    if(name==="write_file"){ setFs(prev=>({...prev, [i.path]: i.content})); return "OK"; }
-    if(!(i.path in fs)) return "Erreur: introuvable";
-    if(name==="read_file") return fs[i.path];
-    if(name==="delete_file"){ setFs(prev=>{const cp={...prev}; delete cp[i.path]; return cp;}); return "OK"; }
-    if(name==="str_replace"){
-      const content = fs[i.path];
-      const count = content.split(i.old_str).length - 1;
-      if(count !== 1) return `Erreur: ${count} occ.`;
-      const newContent = content.replace(i.old_str, ()=>i.new_str);
-      setFs(prev=>({...prev, [i.path]: newContent}));
-      return "OK";
+    window.unarchiveNote = function(noteId) {
+      const note = state.notes.find(n => n.id === noteId);
+      if (note) {
+        note.archived = false;
+        saveState();
+        renderNotes();
+      }
+    };
+
+    window.trashNote = function(noteId) {
+      const note = state.notes.find(n => n.id === noteId);
+      if (note) {
+        note.trashed = true;
+        note.pinned = false;
+        note.archived = false;
+        saveState();
+        renderNotes();
+      }
+    };
+
+    window.restoreNote = function(noteId) {
+      const note = state.notes.find(n => note.id === noteId);
+      if (note) {
+        note.trashed = false;
+        saveState();
+        renderNotes();
+      }
+    };
+
+    window.deleteForever = function(noteId) {
+      state.notes = state.notes.filter(n => n.id !== noteId);
+      saveState();
+      renderNotes();
+    };
+
+    window.quickAddReminder = function(noteId) {
+      const note = state.notes.find(n => n.id === noteId);
+      if (note) {
+        const newRem = prompt("Entrez la date et l'heure du rappel (ex: JJ/MM/AAAA HH:MM ou YYYY-MM-DDTHH:MM)", new Date(Date.now() + 3600000).toISOString().slice(0,16));
+        if (newRem) {
+          const parsed = new Date(newRem).getTime();
+          if (!isNaN(parsed)) {
+            note.reminder = parsed;
+            saveState();
+            renderNotes();
+          }
+        }
+      }
+    };
+
+    window.openColorPickerCard = function(e, noteId) {
+      e.stopPropagation();
+      // Menu rapide couleur ou ouverture modal
+      const colors = ['default', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple'];
+      const note = state.notes.find(n => n.id === noteId);
+      if (note) {
+        const idx = colors.indexOf(note.color || 'default');
+        const nextColor = colors[(idx + 1) % colors.length];
+        note.color = nextColor;
+        saveState();
+        renderNotes();
+      }
+    };
+
+
+    // --- MODAL D'ÉDITION DE NOTE ---
+    function openEditModal(noteId) {
+      const note = state.notes.find(n => n.id === noteId);
+      if (!note) return;
+      editingNoteId = noteId;
+
+      editTitle.value = note.title;
+      editText.value = note.text;
+      editState.color = note.color || 'default';
+      editState.pinned = note.pinned;
+      editState.todos = JSON.parse(JSON.stringify(note.todos || []));
+      editState.tags = [...(note.tags || [])];
+      editState.reminder = note.reminder;
+
+      updateEditModalTheme();
+      renderEditTodos();
+      renderEditTags();
+      renderEditReminderPreview();
+
+      editPin.className = `text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition p-1 ${editState.pinned ? 'text-amber-500 dark:text-amber-400' : ''}`;
+      
+      if (editState.todos.length > 0) {
+        editTodosContainer.classList.remove('hidden');
+      } else {
+        editTodosContainer.classList.add('hidden');
+      }
+
+      editModal.classList.remove('hidden');
     }
-    return "Inconnu";
-  };
 
-  const handleSendPrompt = async () => {
-    if(!prompt.trim() && !screenshot) return;
-    let uc = prompt;
-    if(screenshot){
-      uc = [{type:"text", text:prompt||"Screenshot :"}, {type:"image_url", image_url:{url:screenshot}}];
+    function closeEditModal() {
+      if (!editingNoteId) return;
+      const note = state.notes.find(n => n.id === editingNoteId);
+      if (note) {
+        note.title = editTitle.value.trim();
+        note.text = editText.value.trim();
+        note.color = editState.color;
+        note.pinned = editState.pinned;
+        note.todos = [...editState.todos];
+        note.tags = [...editState.tags];
+        note.reminder = editState.reminder;
+        saveState();
+        renderNotes();
+      }
+      editingNoteId = null;
+      editModal.classList.add('hidden');
+      closeAllPopovers();
     }
-    addLog(prompt||"[Screenshot]", "u");
-    setPrompt("");
-    handleScreenshotClear();
+
+    editCloseBtn.addEventListener('click', closeEditModal);
     
-    const newMsgs = [...msgs, {role:"user", content:uc}];
-    setMsgs(newMsgs);
+    editModal.addEventListener('click', (e) => {
+      if (e.target === editModal) {
+        closeEditModal();
+      }
+    });
 
-    const tools = [
-      {name:"list_files", description:"Liste les fichiers", parameters:{type:"object", properties:{dir:{type:"string"}}, required:[]}},
-      {name:"read_file", description:"Lit un fichier", parameters:{type:"object", properties:{path:{type:"string"}}, required:["path"]}},
-      {name:"write_file", description:"Écrit un fichier", parameters:{type:"object", properties:{path:{type:"string"}, content:{type:"string"}}, required:["path","content"]}},
-      {name:"str_replace", description:"Remplace du texte", parameters:{type:"object", properties:{path:{type:"string"}, old_str:{type:"string"}, new_str:{type:"string"}}, required:["path","old_str","new_str"]}},
-      {name:"delete_file", description:"Supprime", parameters:{type:"object", properties:{path:{type:"string"}}, required:["path"]}},
-      {name:"search", description:"Cherche", parameters:{type:"object", properties:{query:{type:"string"}}, required:["query"]}}
-    ];
+    editPin.addEventListener('click', () => {
+      editState.pinned = !editState.pinned;
+      editPin.className = `text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition p-1 ${editState.pinned ? 'text-amber-500 dark:text-amber-400' : ''}`;
+    });
 
-    const SYS = "Tu es un agent qui crée et modifie des webapps statiques hébergées sur GitHub Pages. Le projet est un système de fichiers virtuel accessible par tes outils. Explore avant de modifier, préfère str_replace, garde index.html comme point d'entrée, réponds brièvement en français.";
+    function updateEditModalTheme() {
+      const c = colorMap[editState.color] || colorMap.default;
+      editBanner.className = `p-4 pb-2 flex flex-col transition-colors ${c.banner}`;
+      document.getElementById('edit-modal-content').className = `w-full max-w-xl bg-white dark:bg-zinc-800 rounded-xl shadow-2xl overflow-hidden border transition-colors ${c.border}`;
+    }
 
-    let currentMsgs = [...newMsgs];
-    for(let k=0; k<20; k++){
-      const res = await fetch(url.replace(/\/$/,"")+"/chat/completions", {
-        method:"POST",
-        headers:{Authorization:"Bearer "+ak.trim(),"Content-Type":"application/json"},
-        body:JSON.stringify({model, messages:[{role:"system", content:SYS}, ...currentMsgs], tools:tools.map(t=>({type:"function", function:t})), tool_choice:"auto"})
+    // Edit Todos
+    editNewTodoInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && editNewTodoInput.value.trim() !== '') {
+        e.preventDefault();
+        editState.todos.push({
+          id: 't_' + Math.random().toString(36).substr(2, 9),
+          text: editNewTodoInput.value.trim(),
+          completed: false
+        });
+        editNewTodoInput.value = '';
+        renderEditTodos();
+        editTodosContainer.classList.remove('hidden');
+      }
+    });
+
+    function renderEditTodos() {
+      editTodosList.innerHTML = '';
+      editState.todos.forEach((todo) => {
+        const div = document.createElement('div');
+        div.className = 'flex items-center justify-between group py-1';
+        div.innerHTML = `
+          <div class="flex items-center space-x-2 flex-1">
+            <input type="checkbox" ${todo.completed ? 'checked' : ''} onchange="toggleEditTodo('${todo.id}')" class="rounded text-amber-500">
+            <span class="text-sm ${todo.completed ? 'line-through text-zinc-400' : 'text-zinc-700 dark:text-zinc-200'}">${escapeHtml(todo.text)}</span>
+          </div>
+          <button type="button" onclick="removeEditTodo('${todo.id}')" class="text-zinc-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition"><i class="fa-solid fa-xmark"></i></button>
+        `;
+        editTodosList.appendChild(div);
       });
-      const d = await res.json();
-      const m = d.choices[0].message;
-      currentMsgs.push(m);
-      if(m.content) addLog(m.content, "ai");
-      const tc = m.tool_calls || [];
-      if(!tc.length) break;
-      for(const t of tc){
-        let i={}, o;
-        try{ i = JSON.parse(t.function.arguments||"{}"); o = runAgentTool(t.function.name, i); }
-        catch(e){ o = "Erreur: "+e.message; }
-        addLog("🔧 "+t.function.name+" "+(i.path||i.query||""), "tool");
-        currentMsgs.push({role:"tool", tool_call_id:t.id, name:t.function.name, content:String(o)});
+    }
+
+    window.toggleEditTodo = function(id) {
+      const t = editState.todos.find(item => item.id === id);
+      if (t) { t.completed = !t.completed; renderEditTodos(); }
+    };
+
+    window.removeEditTodo = function(id) {
+      editState.todos = editState.todos.filter(item => item.id !== id);
+      renderEditTodos();
+    };
+
+    function renderEditTags() {
+      editTagsPreview.innerHTML = '';
+      editState.tags.forEach(tag => {
+        const badge = document.createElement('span');
+        badge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300';
+        badge.innerHTML = `${escapeHtml(tag)} <button type="button" onclick="removeEditTag('${tag}')" class="ml-1 hover:text-red-500"><i class="fa-solid fa-xmark"></i></button>`;
+        editTagsPreview.appendChild(badge);
+      });
+    }
+
+    window.removeEditTag = function(tag) {
+      editState.tags = editState.tags.filter(t => t !== tag);
+      renderEditTags();
+    };
+
+    function renderEditReminderPreview() {
+      editReminderPreview.innerHTML = '';
+      if (editState.reminder) {
+        const badge = document.createElement('span');
+        badge.className = 'inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300';
+        badge.innerHTML = `<i class="fa-regular fa-clock mr-1"></i> ${formatReminderDate(editState.reminder)} <button type="button" onclick="clearEditReminder()" class="ml-1.5 hover:text-red-500"><i class="fa-solid fa-xmark"></i></button>`;
+        editReminderPreview.appendChild(badge);
       }
     }
-    setMsgs(currentMsgs);
-  };
 
-  const fileKeys = [...new Set([...Object.keys(fs),...Object.keys(orig)])].sort();
-  const filteredFiles = fileKeys.filter(p => p.toLowerCase().includes(fileSearch.toLowerCase()));
+    window.clearEditReminder = function() {
+      editState.reminder = null;
+      renderEditReminderPreview();
+    };
 
-  return (
-    <div>
-      <Header />
-      <a id="bd" href="#dbgs">🐞 {nerr}</a>
-      <main>
-        <div>
-          <section>
-            <h2>Sauvegarde Locale <button onClick={()=>{ localStorage.removeItem("webappia_autosave_state"); setFs({}); setOrig({}); setCur(null); addLog("Nettoyé.", "tool"); }} style={{float:"right"}}>Nettoyer</button></h2>
-            <small>Résultat courant automatiquement sauvegardé (préfixe <code>webappia_autosave_</code>).</small>
-          </section>
-          <section>
-            <h2>Connexion</h2>
-            <input type="password" placeholder="Token GitHub (repo)" value={gt} onChange={e=>setGt(e.target.value)} />
-            <input value={url} placeholder="URL API compatible OpenAI" onChange={e=>setUrl(e.target.value)} />
-            <input type="password" placeholder="Clé API (Gemini : Google AI Studio)" value={ak} onChange={e=>setAk(e.target.value)} />
-            <input list="ml" value={model} placeholder="Modèle" onChange={e=>setModel(e.target.value)} />
-            <datalist id="ml">{models.map(m=><option key={m} value={m}/>)}</datalist>
-            <button onClick={handleListModels}>Lister les modèles</button>
-            <button onClick={handleListModels}>Tester l’API</button><br/>
-            <small>Stockés uniquement dans ce navigateur (localStorage).</small>
-          </section>
-          <section>
-            <h2>Dépôt</h2>
-            <input placeholder="utilisateur/depot" value={repo} onChange={e=>setRepo(e.target.value)} />
-            <input placeholder="branche (main)" value={branch} onChange={e=>setBranch(e.target.value)} />
-            <button className="p" onClick={handleLoad}>Charger</button><br/>
-            <input placeholder="Nouveau dépôt : nom" value={newName} onChange={e=>setNewName(e.target.value)} style={{marginTop:8}} />
-            <button onClick={handleCreateRepo}>Créer + Pages</button>
-          </section>
-          <section>
-            <h2>Fichiers</h2>
-            <input type="text" placeholder="🔍 Filtrer les fichiers..." value={fileSearch} onChange={e=>setFileSearch(e.target.value)} style={{marginBottom:8, fontSize:12, padding:"4px 8px"}} />
-            <div id="files" style={{maxHeight:220, overflowY:"auto"}}>
-              {filteredFiles.map(p => {
-                const s = !(p in orig) ? "A" : !(p in fs) ? "D" : fs[p] !== orig[p] ? "M" : "";
-                return (
-                  <div key={p} className={p === cur ? "on" : ""} onClick={()=>setCur(p)}>
-                    {s && <b className={s}>{s} </b>}{p}
-                  </div>
-                );
-              })}
-            </div>
-            <div style={{marginTop:8}}>
-              <button className="p" onClick={handleCommit}>Publier (commit)</button>
-              {loading && <div className="loader"><div className="spinner"></div><span>{loadText}</span></div>}
-            </div>
-          </section>
-        </div>
-        <div>
-          <section>
-            <h2>Prompt & Agent IA</h2>
-            <textarea rows="3" placeholder="Ex : modifie la couleur de fond ou ajoute des fonctionnalités" value={prompt} onChange={e=>setPrompt(e.target.value)} />
-            <div style={{display:"flex",gap:6,alignItems:"center",marginBottom:6}}>
-              <input type="file" id="screenshot" accept="image/*" style={{display:"none"}} onChange={handleScreenshotChange} />
-              <button type="button" onClick={()=>document.getElementById("screenshot").click()} style={{margin:0,fontSize:13}}>🖼️ Joindre un screenshot</button>
-              <span style={{fontSize:12,color:"var(--mu)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{screenshotName}</span>
-              {screenshotName && <button type="button" onClick={handleScreenshotClear} style={{margin:0,padding:"2px 6px",fontSize:11}}>✕</button>}
-            </div>
-            <button className="p" onClick={handleSendPrompt}>Envoyer</button>
-            <button onClick={()=>{setMsgs([]); setLogs([]);}}>Nouvelle conversation</button>
-            <div id="log">
-              {logs.map((l,idx)=><p key={idx} className={l.cls}>{l.text}</p>)}
-            </div>
-          </section>
-          <section className="pv-sec">
-            <h2>Aperçu <button onClick={updatePreview} style={{float:"right",margin:0}}>Recharger</button></h2>
-            <iframe id="pv" sandbox="allow-scripts allow-forms allow-modals allow-same-origin"></iframe>
-          </section>
-          <EditorComponent cur={cur} fs={fs} onContentChange={(path, val)=>setFs(prev=>({...prev, [path]: val}))} />
-          <section>
-            <h2>Changelog (15 derniers commits) <span style={{float:"right"}}><button onClick={loadChangelog} style={{margin:0,padding:"2px 6px",fontSize:12}}>Actualiser</button></span></h2>
-            <div id="changelog">
-              {changelog.length === 0 ? <small style={{color:"var(--mu)"}}>Chargez un dépôt pour afficher le changelog.</small> : 
-                changelog.map((c, idx)=>(
-                  <div key={idx} className="commit-item">
-                    <span className="commit-msg">{c.msg}</span>
-                    <span className="commit-meta"><code>{c.sha}</code> · {c.date}</span>
-                  </div>
-                ))
-              }
-            </div>
-          </section>
-          <DebugSection />
-        </div>
-      </main>
-    </div>
-  );
-}
+    // Popovers du Modal d'édition
+    editBtnPalette.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const hidden = editPalettePopover.classList.contains('hidden');
+      closeAllPopovers();
+      if (hidden) editPalettePopover.classList.remove('hidden');
+    });
 
-function DebugSection() {
-  const [debugs, setDebugs] = React.useState([]);
+    editPalettePopover.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        editState.color = btn.getAttribute('data-color');
+        updateEditModalTheme();
+        editPalettePopover.classList.add('hidden');
+      });
+    });
 
-  React.useEffect(()=>{
-    const handler = e => setDebugs([...e.detail.D]);
-    window.addEventListener("webappia:dbg", handler);
-    return () => window.removeEventListener("webappia:dbg", handler);
-  },[]);
+    editBtnLabels.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const hidden = editLabelsPopover.classList.contains('hidden');
+      closeAllPopovers();
+      if (hidden) {
+        populateEditPopoverLabels();
+        editLabelsPopover.classList.remove('hidden');
+      }
+    });
 
-  const copyD = () => {
-    const t = debugs.map(x=>`[${x.time}] [${x.tag}] ${x.msg}`).join("\n");
-    navigator.clipboard.writeText(t);
-  };
+    function populateEditPopoverLabels() {
+      editPopoverLabelsList.innerHTML = '';
+      state.labels.forEach(label => {
+        const checked = editState.tags.includes(label);
+        const div = document.createElement('label');
+        div.className = 'flex items-center space-x-2 py-1 px-1 rounded hover:bg-zinc-100 dark:hover:bg-zinc-700 cursor-pointer';
+        div.innerHTML = `
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleEditTagCheck('${label}')" class="rounded text-amber-500">
+          <span class="text-xs text-zinc-700 dark:text-zinc-200">${escapeHtml(label)}</span>
+        `;
+        editPopoverLabelsList.appendChild(div);
+      });
+    }
 
-  const clearD = () => { setDebugs([]); };
+    window.toggleEditTagCheck = function(label) {
+      if (editState.tags.includes(label)) {
+        editState.tags = editState.tags.filter(t => t !== label);
+      } else {
+        editState.tags.push(label);
+      }
+      renderEditTags();
+    };
 
-  return (
-    <section id="dbgs">
-      <h2>Debug <span style={{float:"right"}}><button onClick={copyD} style={{margin:"0 4px 0 0",padding:"2px 6px",fontSize:12}}>Copier</button><button onClick={clearD} style={{margin:0,padding:"2px 6px",fontSize:12}}>Vider</button></span></h2>
-      <div id="dbg">
-        {debugs.map((d,idx)=>(
-          <div key={idx} className={"d "+d.cls}>
-            <span className="time">{d.time}</span>
-            <span className="tag">{d.tag}</span>
-            <span className="msg">{d.msg}</span>
+    editBtnReminder.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const hidden = editReminderPopover.classList.contains('hidden');
+      closeAllPopovers();
+      if (hidden) {
+        if (editState.reminder) {
+          editReminderDatetimeInput.value = new Date(editState.reminder).toISOString().slice(0,16);
+        } else {
+          editReminderDatetimeInput.value = '';
+        }
+        editReminderPopover.classList.remove('hidden');
+      }
+    });
+
+    editReminderSetBtn.addEventListener('click', () => {
+      const val = editReminderDatetimeInput.value;
+      if (val) {
+        editState.reminder = new Date(val).getTime();
+        renderEditReminderPreview();
+      }
+      editReminderPopover.classList.add('hidden');
+    });
+
+    editReminderClearBtn.addEventListener('click', () => {
+      editState.reminder = null;
+      renderEditReminderPreview();
+      editReminderPopover.classList.add('hidden');
+    });
+
+
+    // --- GESTION DES ÉTIQUETTES (MODAL) ---
+    manageLabelsBtn.addEventListener('click', () => {
+      renderModalLabels();
+      labelsModal.classList.remove('hidden');
+    });
+
+    closeLabelsModal.addEventListener('click', () => {
+      labelsModal.classList.add('hidden');
+      renderNotes();
+    });
+
+    addLabelSubmit.addEventListener('click', () => {
+      const name = newLabelName.value.trim();
+      if (name && !state.labels.includes(name)) {
+        state.labels.push(name);
+        newLabelName.value = '';
+        saveState();
+        renderModalLabels();
+      }
+    });
+
+    newLabelName.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addLabelSubmit.click();
+    });
+
+    function renderModalLabels() {
+      modalLabelsList.innerHTML = '';
+      state.labels.forEach(label => {
+        const div = document.createElement('div');
+        div.className = 'flex items-center justify-between group py-1';
+        div.innerHTML = `
+          <div class="flex items-center space-x-2 flex-1">
+            <i class="fa-solid fa-tag text-zinc-400"></i>
+            <input type="text" value="${escapeHtml(label)}" onchange="renameLabel('${label}', this.value)" class="bg-transparent text-sm outline-none flex-1 border-b border-transparent focus:border-zinc-400">
           </div>
-        ))}
-      </div>
-    </section>
-  );
-}
+          <button onclick="deleteLabel('${label}')" class="text-zinc-400 hover:text-red-500 p-1" title="Supprimer"><i class="fa-solid fa-trash"></i></button>
+        `;
+        modalLabelsList.appendChild(div);
+      });
+    }
 
-ReactDOM.createRoot(document.getElementById("root")).render(<App />);
-</script>
+    window.renameLabel = function(oldName, newName) {
+      newName = newName.trim();
+      if (!newName || state.labels.includes(newName)) return;
+      const idx = state.labels.indexOf(oldName);
+      if (idx !== -1) {
+        state.labels[idx] = newName;
+        // Mettre à jour les notes
+        state.notes.forEach(note => {
+          if (note.tags.includes(oldName)) {
+            note.tags = note.tags.map(t => t === oldName ? newName : t);
+          }
+        });
+        saveState();
+        renderModalLabels();
+      }
+    };
+
+    window.deleteLabel = function(labelName) {
+      state.labels = state.labels.filter(l => l !== labelName);
+      state.notes.forEach(note => {
+        note.tags = note.tags.filter(t => t !== labelName);
+      });
+      saveState();
+      renderModalLabels();
+    };
+
+    function renderSidebarLabels() {
+      sidebarLabelsList.innerHTML = '';
+      state.labels.forEach(label => {
+        const isCurrent = state.currentView === `label:${label}`;
+        const a = document.createElement('a');
+        a.href = '#';
+        a.setAttribute('data-view', `label:${label}`);
+        a.className = `nav-item flex items-center px-4 py-2.5 rounded-r-full rounded-l-xl text-sm transition ${isCurrent ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 font-medium' : 'hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300'}`;
+        a.innerHTML = `
+          <i class="fa-solid fa-tag w-8 text-base"></i>
+          <span class="truncate">${escapeHtml(label)}</span>
+        `;
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          switchView(`label:${label}`);
+        });
+        sidebarLabelsList.appendChild(a);
+      });
+    }
+
+
+    // --- EXPORT / IMPORT (JSON) ---
+    exportImportBtn.addEventListener('click', () => {
+      ioModal.classList.remove('hidden');
+    });
+
+    closeIoModal.addEventListener('click', () => {
+      ioModal.classList.add('hidden');
+    });
+
+    exportJsonBtn.addEventListener('click', () => {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ notes: state.notes, labels: state.labels }, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `keep_clone_backup_${new Date().toISOString().slice(0,10)}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    });
+
+    importJsonFile.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        try {
+          const parsed = JSON.parse(event.target.result);
+          if (parsed.notes && Array.isArray(parsed.notes)) {
+            state.notes = parsed.notes;
+            if (parsed.labels && Array.isArray(parsed.labels)) {
+              state.labels = parsed.labels;
+            }
+            saveState();
+            renderNotes();
+            ioModal.classList.add('hidden');
+            alert('Sauvegarde importée avec succès !');
+          } else {
+            alert('Format de fichier invalide.');
+          }
+        } catch (err) {
+          alert('Erreur lors de la lecture du fichier JSON.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+
+    // --- UTILITAIRES ---
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function formatReminderDate(timestamp) {
+      const d = new Date(timestamp);
+      const now = new Date();
+      const isCurrentYear = d.getFullYear() === now.getFullYear();
+      const options = { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+      if (!isCurrentYear) options.year = 'numeric';
+      return d.toLocaleDateString('fr-FR', options);
+    }
+
+
+    // --- LANCEMENT ---
+    renderNotes();
+  </script>
 </body>
 </html>

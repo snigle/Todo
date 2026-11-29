@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebAppIA React</title>
+<!-- React & ReactDOM UMD -->
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<!-- Babel Standalone pour JSX -->
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<!-- CodeMirror & Addons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldgutter.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldgutter.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/brace-fold.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/xml-fold.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/indent-fold.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+
+<style>
+:root{--bg:#fff;--fg:#1c1c1e;--mu:#6b6b70;--bd:#d9d9de;--ac:#c15f3c;--sf:#f5f5f7}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1c1e;--fg:#f2f2f4;--mu:#9a9aa1;--bd:#3a3a3f;--ac:#e07a55;--sf:#26262a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif}
+header{padding:12px 16px;border-bottom:1px solid var(--bd);font-weight:600;width:100%}
+main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;padding:12px;width:100%;max-width:100%;margin:0;box-sizing:border-box}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+section{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:12px}
+section.pv-sec{padding:0;overflow:hidden}
+section.pv-sec h2{padding:12px 12px 0 12px;margin-bottom:8px}
+h2{font-size:13px;margin:0 0 8px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
+input,select,textarea,button{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;width:100%;margin-bottom:6px}
+button{cursor:pointer;width:auto;margin-right:6px}
+section h2 button{width:auto;margin:0;padding:2px 8px;font-size:11px;font-weight:400;text-transform:none;letter-spacing:normal}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+textarea{font-family:ui-monospace,monospace;font-size:13px;resize:vertical}
+#files div{padding:3px 6px;border-radius:6px;cursor:pointer;font-size:13px;word-break:break-all}
+#files div:hover,#files div.on{background:var(--bd)}
+.M{color:#d08a00}.A{color:#2a9d4a}.D{color:#d33}
+.loader{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu);margin-top:6px}
+.spinner{width:16px;height:16px;border:2px solid var(--bd);border-top-color:var(--ac);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#log{max-height:260px;overflow:auto;font-size:13px}
+#log p{margin:4px 0;white-space:pre-wrap}.tool{color:var(--mu);font-family:ui-monospace,monospace}.ai{color:var(--fg)}.u{color:var(--ac);font-weight:600}
+iframe{width:100%;height:420px;border:none;background:#fff;display:block}
+small{color:var(--mu)}
+#dbg{max-height:360px;overflow:auto;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,monospace}
+#changelog{max-height:300px;overflow:auto;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;font:13px/1.4 system-ui,sans-serif}
+.commit-item{padding:6px 8px;margin-bottom:4px;border-radius:6px;background:var(--sf);border-left:3px solid var(--ac);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.commit-msg{flex-grow:1;word-break:break-all;font-weight:500}
+.commit-meta{color:var(--mu);font-size:11px;white-space:nowrap}
+.d{display:flex;gap:8px;padding:4px 6px;margin-bottom:4px;border-radius:6px;background:var(--sf);border-left:3px solid var(--mu);word-break:break-all;align-items:baseline}
+.d .time{color:var(--mu);font-size:11px;white-space:nowrap;flex-shrink:0}
+.d .tag{font-weight:600;font-size:11px;padding:1px 5px;border-radius:4px;background:var(--bd);white-space:nowrap;flex-shrink:0}
+.d .msg{flex-grow:1;white-space:pre-wrap}
+.d.er{border-left-color:#e53935;background:rgba(229,57,53,0.08)}
+.d.er .tag{background:#e53935;color:#fff}
+.d.wr{border-left-color:#fb8c00;background:rgba(251,140,0,0.08)}
+.d.wr .tag{background:#fb8c00;color:#fff}
+.d.nt{border-left-color:#718096}
+.d.ok{border-left-color:#43a047;background:rgba(67,160,71,0.08)}
+.d.ok .tag{background:#43a047;color:#fff}
+#bd{position:fixed;right:12px;bottom:12px;z-index:9;background:var(--ac);color:#fff;border-radius:20px;padding:8px 14px;font-size:14px;text-decoration:none;box-shadow:0 2px 8px #0005}
+.CodeMirror{border:1px solid var(--bd);border-radius:8px;height:350px;font-family:ui-monospace,monospace;font-size:13px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const VERSION="v2.1.4",BUILD="2026-11-28";
+
+// --- GESTIONNAIRE DE LOGS & DEBUG ---
+const D=[];let nerr=0,nid=0;
+const fmt=a=>[].map.call(a,x=>{try{return typeof x==="string"?x:x instanceof Error?(x.stack||x.message):JSON.stringify(x)}catch(e){return String(x)}}).join(" ");
+const cut=(x,n=800)=>x.length>n?x.slice(0,n)+"… ("+x.length+" car.)":x;
+
+function dbg(t,m,c){
+  const time=new Date().toLocaleTimeString("fr-FR");
+  D.push({time,tag:t,msg:m,cls:c||""});
+  if(D.length>500)D.shift();
+  if(c==="er"){nerr++;const b=document.getElementById("bd");if(b)b.textContent="🐞 "+nerr}
+  window.dispatchEvent(new CustomEvent("webappia:dbg",{detail:{D:[...D],nerr}}));
+}
+
+["log","info","warn","error"].forEach(l=>{const o=console[l];console[l]=(...a)=>{o.apply(console,a);dbg("console."+l,fmt(a),l==="error"?"er":l==="warn"?"wr":"")}});
+addEventListener("error",e=>dbg("erreur",e.message+" ("+(e.filename||"").split("/").pop()+":"+e.lineno+")","er"));
+addEventListener("unhandledrejection",e=>dbg("promesse rejetée",fmt([e.reason]),"er"));
+addEventListener("message",e=>{const d=e.data;if(d&&d.__dbg)dbg("aperçu·"+d.l,d.m,d.l==="error"?"er":d.l==="warn"?"wr":"")});
+
+const _f=window.fetch.bind(window);
+window.fetch=async(u,o={})=>{
+  const id=++nid,t0=performance.now(),m=o.method||"GET",sec=()=>Math.round((performance.now()-t0)/1000);
+  dbg("→ #"+id,m+" "+u+(o.body?"\n"+cut(String(o.body),600):""),"nt");
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),120000);
+  const hb=setInterval(()=>dbg("… #"+id,"toujours en attente ("+sec()+" s)","wr"),10000);
+  try{const r=await _f(u,{...o,signal:o.signal||ac.signal});clearInterval(hb);clearTimeout(to);
+  dbg("← #"+id+" en-têtes",r.status+" "+r.statusText+" après "+sec()+" s",r.ok?"ok":"er");
+  r.clone().text().then(x=>dbg("← #"+id+" corps",cut(x),r.ok?"nt":"er")).catch(e=>dbg("← #"+id+" corps","illisible : "+e.message,"er"));return r}
+  catch(e){clearInterval(hb);clearTimeout(to);dbg("✖ #"+id,m+" "+u+" — "+(e.name==="AbortError"?"requête annulée":e.message),"er");throw e}
+};
+
+const DBGJS="<script>(function(){var p=function(l,a){try{parent.postMessage({__dbg:1,l:l,m:[].map.call(a,function(x){try{return typeof x===\"string\"?x:(x&&x.stack)||JSON.stringify(x)}catch(e){return String(x)}}).join(\" \"),\"*\")}catch(e){}};[\"log\",\"warn\",\"error\"].forEach(function(l){var o=console[l];console[l]=function(){p(l,arguments);o.apply(console,arguments)}});addEventListener(\"error\",function(e){p(\"error\",[e.message+\" (\"+(e.filename||\"\").split(\"/\").pop()+\":\"+e.lineno+\")\"])});addEventListener(\"unhandledrejection\",function(e){p(\"error\",[String(e.reason)])})})()</scr"+"ipt>";
+
+// --- COMPOSANTS REACT ---
+
+function Header() {
+  return (
+    <header style={{width:"100%"}}>
+      <span style={{fontSize:"1.5rem",fontWeight:700}}>WebAppIA</span>{" "}
+      <span style={{fontSize:"0.75rem",padding:"2px 6px",borderRadius:4,background:"#43a047",color:"#fff"}}>React & CodeMirror OK</span><br/>
+      <span style={{fontSize:"0.8rem",color:"var(--mu)",fontWeight:400}}>Gérer et modifier des webapps GitHub Pages par prompt</span>{" "}
+      <span style={{float:"right",fontWeight:400,color:"var(--mu)",fontSize:13}}>{VERSION} · {BUILD}</span>
+    </header>
+  );
+}
+
+function EditorComponent({cur, fs, onContentChange}) {
+  const textareaRef = React.useRef(null);
+  const editorInstance = React.useRef(null);
+
+  React.useEffect(() => {
+    if (!textareaRef.current) return;
+    if (!editorInstance.current) {
+      editorInstance.current = CodeMirror.fromTextArea(textareaRef.current, {
+        lineNumbers: true,
+        mode: "htmlmixed",
+        theme: "dracula",
+        lineWrapping: true,
+        foldGutter: true,
+        gutters: ["CodeMirror-linenumbers", "CodeMirror-foldgutter"],
+        matchBrackets: true,
+        autoCloseBrackets: true
+      });
+      editorInstance.current.on("change", (inst) => {
+        if (cur) {
+          onContentChange(cur, inst.getValue());
+        }
+      });
+    }
+  }, []);
+
+  React.useEffect(() => {
+    if (!editorInstance.current) return;
+    const val = cur && fs[cur] !== undefined ? fs[cur] : "";
+    if (editorInstance.current.getValue() !== val) {
+      editorInstance.current.setValue(val);
+    }
+    if (cur) {
+      const ext = cur.split('.').pop();
+      let mode = "htmlmixed";
+      if (ext === "js" || ext === "mjs") mode = "javascript";
+      else if (ext === "css") mode = "css";
+      else if (ext === "json") mode = "application/json";
+      editorInstance.current.setOption("mode", mode);
+    }
+  }, [cur, fs]);
+
+  return (
+    <section>
+      <h2>Éditeur <span>{cur ? `— ${cur}` : ""}</span></h2>
+      <textarea ref={textareaRef} rows="14" />
+    </section>
+  );
+}
+
+function App() {
+  const [gt, setGt] = React.useState(()=>localStorage.getItem("gt")||"");
+  const [url, setUrl] = React.useState(()=>localStorage.getItem("url")||"https://generativelanguage.googleapis.com/v1beta/openai");
+  const [ak, setAk] = React.useState(()=>localStorage.getItem("ak")||"");
+  const [model, setModel] = React.useState(()=>localStorage.getItem("model")||"gemini-2.5-flash");
+  const [repo, setRepo] = React.useState(()=>localStorage.getItem("repo")||"VOTRE_UTILISATEUR/VOTRE_DEPOT");
+  const [branch, setBranch] = React.useState(()=>localStorage.getItem("br")||"main");
+  const [newName, setNewName] = React.useState("");
+
+  const [models, setModels] = React.useState(["gemini-2.5-flash"]);
+  const [fs, setFs] = React.useState({});
+  const [orig, setOrig] = React.useState({});
+  const [cur, setCur] = React.useState(null);
+  const [logs, setLogs] = React.useState([]);
+  const [changelog, setChangelog] = React.useState([]);
+  const [loading, setLoading] = React.useState(false);
+  const [loadText, setLoadText] = React.useState("Publication en cours...");
+  const [prompt, setPrompt] = React.useState("");
+  const [screenshot, setScreenshot] = React.useState(null);
+  const [screenshotName, setScreenshotName] = React.useState("");
+  const [fileSearch, setFileSearch] = React.useState("");
+  const [nerr, setNerr] = React.useState(0);
+
+  // Sync inputs to localStorage
+  React.useEffect(()=>{localStorage.setItem("gt", gt)}, [gt]);
+  React.useEffect(()=>{localStorage.setItem("url", url)}, [url]);
+  React.useEffect(()=>{localStorage.setItem("ak", ak)}, [ak]);
+  React.useEffect(()=>{localStorage.setItem("model", model)}, [model]);
+  React.useEffect(()=>{localStorage.setItem("repo", repo)}, [repo]);
+  React.useEffect(()=>{localStorage.setItem("br", branch)}, [branch]);
+
+  // Autosave & Preview update
+  React.useEffect(()=>{
+    try{
+      const state = {fs, orig, cur, repo, branch, time: new Date().toISOString()};
+      localStorage.setItem("webappia_autosave_state", JSON.stringify(state));
+    }catch(e){}
+    updatePreview();
+  }, [fs, cur]);
+
+  // Load initial autosave
+  React.useEffect(()=>{
+    try{
+      const raw = localStorage.getItem("webappia_autosave_state");
+      if(raw){
+        const state = JSON.parse(raw);
+        if(state.fs && Object.keys(state.fs).length > 0) {
+          setFs(state.fs);
+          setOrig(state.orig || {});
+          if(state.cur) setCur(state.cur);
+          else if(state.fs["index.html"]) setCur("index.html");
+          return;
+        }
+      }
+    }catch(e){}
+
+    // Si pas d'autosave, initialiser par défaut avec un clone complet de Google Keep fonctionnel dans index.html
+    const defaultKeepHtml = `<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Google Keep Clone</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --card-bg: #ffffff;
+      --text: #202124;
+      --subtext: #5f6368;
+      --border: #dadce0;
+      --hover: #f1f3f4;
+      --selected: #feefc3;
+      --primary: #1a73e8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #202124;
+        --card-bg: #202124;
+        --text: #e8eaed;
+        --subtext: #9aa0a6;
+        --border: #5f6368;
+        --hover: #3c4043;
+        --selected: #342d1f;
+        --primary: #8ab4f8;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', sans-serif; }
+    body { background-color: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    
+    header { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; border-bottom: 1px solid var(--border); background: var(--bg); z-index: 10; }
+    .header-left { display: flex; align-items: center; gap: 16px; }
+    .logo-area { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 500; color: var(--text); }
+    .logo-area span.material-icons-outlined { color: #fbc02d; font-size: 32px; }
+    
+    .search-bar { display: flex; align-items: center; background: var(--hover); border-radius: 8px; padding: 8px 12px; width: 450px; gap: 12px; }
+    .search-bar input { background: transparent; border: none; outline: none; color: var(--text); font-size: 16px; width: 100%; }
+    
+    .main-container { display: flex; flex: 1; overflow: hidden; }
+    aside { width: 280px; padding-top: 8px; border-right: 1px solid transparent; }
+    .nav-item { display: flex; align-items: center; gap: 20px; padding: 12px 24px; border-radius: 0 25px 25px 0; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--text); }
+    .nav-item:hover { background: var(--hover); }
+    .nav-item.active { background: var(--selected); color: #202124; }
+    @media (prefers-color-scheme: dark) { .nav-item.active { color: #e8eaed; } }
+    
+    .content { flex: 1; padding: 24px; overflow-y: auto; display: flex; flex-direction: column; align-items: center; }
+    
+    .note-input-container { width: 100%; max-width: 600px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 32px; transition: box-shadow 0.2s; }
+    .note-input-container.active { box-shadow: 0 3px 10px rgba(0,0,0,0.2); }
+    .note-input-header { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .note-input-header input { width: 100%; background: transparent; border: none; outline: none; font-size: 16px; font-weight: 500; color: var(--text); }
+    .note-input-body { padding: 0 16px 12px 16px; }
+    .note-input-body textarea { width: 100%; background: transparent; border: none; outline: none; font-size: 14px; color: var(--text); resize: none; min-height: 40px; }
+    .note-input-footer { display: flex; justify-content: space-between; align-items: center; padding: 4px 12px 8px 12px; border-top: 1px solid var(--border); }
+    .toolbar-icons { display: flex; gap: 8px; }
+    .icon-btn { background: transparent; border: none; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--subtext); position: relative; }
+    .icon-btn:hover { background: var(--hover); color: var(--text); }
+    
+    .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; width: 100%; max-width: 900px; }
+    .note-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; position: relative; transition: box-shadow 0.2s; display: flex; flex-direction: column; justify-content: space-between; min-height: 120px; }
+    .note-card:hover { box-shadow: 0 1px 3px rgba(0,0,0,0.2); border-color: var(--subtext); }
+    .note-card:hover .card-actions { opacity: 1; }
+    .note-title { font-weight: 500; font-size: 16px; margin-bottom: 8px; word-break: break-word; }
+    .note-desc { font-size: 14px; color: var(--text); white-space: pre-wrap; word-break: break-word; flex: 1; margin-bottom: 12px; }
+    .card-actions { display: flex; justify-content: flex-end; gap: 4px; opacity: 0; transition: opacity 0.2s; }
+    
+    .color-palette { position: absolute; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px; display: flex; gap: 6px; bottom: 45px; left: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.15); z-index: 5; }
+    .color-dot { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 1px solid var(--border); }
+    .color-dot:hover { transform: scale(1.1); }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    function App() {
+      const [notes, setNotes] = React.useState(() => {
+        try { const saved = localStorage.getItem("keep_notes"); return saved ? JSON.parse(saved) : [
+          { id: 1, title: "Bienvenue sur Keep", content: "Ceci est un clone de Google Keep fonctionnel avec stockage local !", color: "#ffffff", archived: false, trash: false },
+          { id: 2, title: "Idées de projets", content: "- Application météo\\n- To-do list\\n- Éditeur Markdown", color: "#fef69e", archived: false, trash: false }
+        ]; } catch(e) { return []; }
+      });
+      const [search, setSearch] = React.useState("");
+      const [activeTab, setActiveTab] = React.useState("notes");
+      const [isExpanded, setIsExpanded] = React.useState(false);
+      const [title, setTitle] = React.useState("");
+      const [content, setContent] = React.useState("");
+      const [color, setColor] = React.useState("transparent");
+      const [showPaletteFor, setShowPaletteFor] = React.useState(null);
+
+      React.useEffect(() => {
+        localStorage.setItem("keep_notes", JSON.stringify(notes));
+      }, [notes]);
+
+      const addNote = () => {
+        if (!title.trim() && !content.trim()) {
+          setIsExpanded(false);
+          return;
+        }
+        const newNote = {
+          id: Date.now(),
+          title,
+          content,
+          color: color === "transparent" ? "" : color,
+          archived: false,
+          trash: false
+        };
+        setNotes([newNote, ...notes]);
+        setTitle("");
+        setContent("");
+        setColor("transparent");
+        setIsExpanded(false);
+      };
+
+      const updateNoteColor = (id, newColor) => {
+        setNotes(notes.map(n => n.id === id ? {...n, color: newColor === "transparent" ? "" : newColor} : n));
+        setShowPaletteFor(null);
+      };
+
+      const toggleArchive = (id) => {
+        setNotes(notes.map(n => n.id === id ? {...n, archived: !n.archived} : n));
+      };
+
+      const moveToTrash = (id) => {
+        setNotes(notes.map(n => n.id === id ? {...n, trash: true, archived: false} : n));
+      };
+
+      const restoreFromTrash = (id) => {
+        setNotes(notes.map(n => n.id === id ? {...n, trash: false} : n));
+      };
+
+      const deletePermanent = (id) => {
+        setNotes(notes.filter(n => n.id !== id));
+      };
+
+      const filteredNotes = notes.filter(n => {
+        const matchesSearch = n.title.toLowerCase().includes(search.toLowerCase()) || n.content.toLowerCase().includes(search.toLowerCase());
+        if (!matchesSearch) return false;
+        if (activeTab === "notes") return !n.archived && !n.trash;
+        if (activeTab === "archive") return n.archived && !n.trash;
+        if (activeTab === "trash") return n.trash;
+        return true;
+      });
+
+      const colors = ["transparent", "#f28b82", "#fbbc04", "#fff475", "#ccff90", "#a7ffeb", "#cbf0f8", "#aecbfa", "#d7aefb", "#fdcfe8", "#e8eaed"];
+
+      return (
+        <div style={{display:"flex", flexDirection:"column", height:"100vh"}}>
+          <header>
+            <div className="header-left">
+              <div className="logo-area">
+                <span className="material-icons-outlined">lightbulb</span>
+                <span>Keep</span>
+              </div>
+            </div>
+            <div className="search-bar">
+              <span className="material-icons-outlined" style={{color:"var(--subtext)"}}>search</span>
+              <input placeholder="Rechercher" value={search} onChange={e => setSearch(e.target.value)} />
+              {search && <span className="material-icons-outlined" style={{cursor:"pointer", color:"var(--subtext)"}} onClick={() => setSearch("")}>close</span>}
+            </div>
+            <div style={{width: 120}}></div>
+          </header>
+
+          <div className="main-container">
+            <aside>
+              <div className={\`nav-item \${activeTab === "notes" ? "active" : ""}\`} onClick={() => setActiveTab("notes")}>
+                <span className="material-icons-outlined">lightbulb</span>
+                <span>Notes</span>
+              </div>
+              <div className={\`nav-item \${activeTab === "archive" ? "active" : ""}\`} onClick={() => setActiveTab("archive")}>
+                <span className="material-icons-outlined">archive</span>
+                <span>Archive</span>
+              </div>
+              <div className={\`nav-item \${activeTab === "trash" ? "active" : ""}\`} onClick={() => setActiveTab("trash")}>
+                <span className="material-icons-outlined">delete</span>
+                <span>Corbeille</span>
+              </div>
+            </aside>
+
+            <div className="content">
+              {activeTab === "notes" && (
+                <div className={\`note-input-container \${isExpanded ? "active" : ""}\`} style={{background: color === "transparent" ? "var(--card-bg)" : color}}>
+                  {isExpanded && (
+                    <div className="note-input-header">
+                      <input placeholder="Titre" value={title} onChange={e => setTitle(e.target.value)} style={{background: "transparent"}} />
+                      <span className="material-icons-outlined" style={{cursor:"pointer", color:"var(--subtext)"}}>push_pin</span>
+                    </div>
+                  )}
+                  <div className="note-input-body">
+                    <textarea 
+                      placeholder="Créer une note..." 
+                      value={content} 
+                      onFocus={() => setIsExpanded(true)} 
+                      onChange={e => setContent(e.target.value)} 
+                    />
+                  </div>
+                  {isExpanded && (
+                    <div className="note-input-footer">
+                      <div className="toolbar-icons" style={{position:"relative"}}>
+                        <button className="icon-btn" onClick={() => setShowPaletteFor(showPaletteFor === "main" ? null : "main")} title="Changer de couleur">
+                          <span className="material-icons-outlined">palette</span>
+                        </button>
+                        {showPaletteFor === "main" && (
+                          <div className="color-palette">
+                            {colors.map(c => (
+                              <div key={c} className="color-dot" style={{background: c === "transparent" ? "var(--card-bg)" : c}} onClick={() => { setColor(c); setShowPaletteFor(null); }} />
+                            ))}
+                          </div>
+                        )}
+                        <button className="icon-btn" title="Archiver"><span className="material-icons-outlined">archive</span></button>
+                      </div>
+                      <button style={{background:"transparent", border:"none", fontWeight:500, cursor:"pointer", padding:"8px 16px", color:"var(--text)"}} onClick={addNote}>Fermer</button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="notes-grid">
+                {filteredNotes.map(note => (
+                  <div key={note.id} className="note-card" style={{background: note.color || "var(--card-bg)"}}>
+                    <div>
+                      {note.title && <div className="note-title">{note.title}</div>}
+                      <div className="note-desc">{note.content}</div>
+                    </div>
+                    <div className="card-actions" style={{position:"relative"}}>
+                      <button className="icon-btn" onClick={() => setShowPaletteFor(showPaletteFor === note.id ? null : note.id)} title="Couleur">
+                        <span className="material-icons-outlined" style={{fontSize:18}}>palette</span>
+                      </button>
+                      {showPaletteFor === note.id && (
+                        <div className="color-palette">
+                          {colors.map(c => (
+                            <div key={c} className="color-dot" style={{background: c === "transparent" ? "var(--card-bg)" : c}} onClick={() => updateNoteColor(note.id, c)} />
+                          ))}
+                        </div>
+                      )}
+                      {activeTab === "trash" ? (
+                        <>
+                          <button className="icon-btn" onClick={() => restoreFromTrash(note.id)} title="Restaurer"><span className="material-icons-outlined" style={{fontSize:18}}>restore_from_trash</span></button>
+                          <button className="icon-btn" onClick={() => deletePermanent(note.id)} title="Supprimer définitivement"><span className="material-icons-outlined" style={{fontSize:18}}>delete_forever</span></button>
+                        </>
+                      ) : (
+                        <>
+                          <button className="icon-btn" onClick={() => toggleArchive(note.id)} title={note.archived ? "Désarchiver" : "Archiver"}>
+                            <span className="material-icons-outlined" style={{fontSize:18}}>{note.archived ? "unarchive" : "archive"}</span>
+                          </button>
+                          <button className="icon-btn" onClick={() => moveToTrash(note.id)} title="Supprimer">
+                            <span className="material-icons-outlined" style={{fontSize:18}}>delete</span>
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>`;
+
+    const initialFs = { "index.html": defaultKeepHtml };
+    setFs(initialFs);
+    setOrig(initialFs);
+    setCur("index.html");
+  }, []);
+
+  const handleLoadStatic = async (token, targetRepo, targetBranch) => {
+    try {
+      addLog("Chargement automatique du dépôt...", "tool");
+      const [o, r] = targetRepo.trim().split("/");
+      const repoPath = `/repos/${o}/${r}`;
+      const ghHeaders = (raw=false) => ({
+        Authorization: "Bearer "+token.trim(),
+        Accept: raw ? "application/vnd.github.raw+json" : "application/vnd.github+json",
+        "Content-Type": "application/json"
+      });
+
+      const t = await fetch("https://api.github.com"+repoPath+"/git/trees/"+targetBranch+"?recursive=1", {headers: ghHeaders()}).then(r=>r.json());
+      if(!t.tree) return;
+      const l = t.tree.filter(x=>x.type==="blob"&&/\.(html?|css|m?js|json|md|txt|svg|xml)$/i.test(x.path)&&x.size<200000).slice(0,80);
+      const newFs = {};
+      await Promise.all(l.map(async f=>{
+        newFs[f.path] = await fetch("https://api.github.com"+repoPath+"/contents/"+encodeURI(f.path)+"?ref="+targetBranch, {headers: ghHeaders(true)}).then(r=>r.text());
+      }));
+      setFs(newFs);
+      setOrig({...newFs});
+      if(newFs["index.html"]) setCur("index.html");
+      else if(l.length) setCur(l[0].path);
+      addLog(l.length+" fichiers chargés automatiquement.", "tool");
+    } catch(err) {
+      addLog("Erreur chargement auto : " + err.message, "er");
+    }
+  };
+
+  const addLog = (text, cls="") => {
+    setLogs(prev=>[...prev, {text, cls}]);
+  };
+
+  const updatePreview = () => {
+    let h = fs["index.html"];
+    const pv = document.getElementById("pv");
+    if(!pv) return;
+    if(h == null){ pv.srcdoc = "Pas d'index.html"; return; }
+    const n = p => p.replace(/^\.?\//,"");
+    h = h.replace(/<link[^>]*>/g, m => {
+      const x = m.match(/href=["']([^"':]+)["']/);
+      return /stylesheet/.test(m) && x && fs[n(x[1])] != null ? "<style>"+fs[n(x[1])]+"</style>" : m;
+    });
+    h = h.replace(/<script([^>]*?)\ssrc=["']([^"':]+)["']([^>]*)><\/script>/g, (m, a, p, b) => 
+      fs[n(p)] != null ? `<script${a}${b}>`+fs[n(p)].replace(/<\/script/g,"<\\/script")+"</scr"+"ipt>" : m
+    );
+    const inject = "<style>body{margin:0!important}</style>"+DBGJS;
+    pv.srcdoc = /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, m => m + inject) : inject + h;
+  };
+
+  const getGhHeaders = (raw=false) => ({
+    Authorization: "Bearer "+gt.trim(),
+    Accept: raw ? "application/vnd.github.raw+json" : "application/vnd.github+json",
+    "Content-Type": "application/json"
+  });
+
+  const getRepoPath = () => {
+    const [o, r] = repo.trim().split("/");
+    return `/repos/${o}/${r}`;
+  };
+
+  const handleLoad = async () => {
+    addLog("Chargement…", "tool");
+    const ref = await fetch("https://api.github.com"+getRepoPath()+"/git/ref/heads/"+branch.trim(), {headers: getGhHeaders()}).then(r=>{if(!r.ok)throw new Error("Ref err");return r.json()});
+    const t = await fetch("https://api.github.com"+getRepoPath()+"/git/trees/"+branch.trim()+"?recursive=1", {headers: getGhHeaders()}).then(r=>r.json());
+    const l = t.tree.filter(x=>x.type==="blob"&&/\.(html?|css|m?js|json|md|txt|svg|xml)$/i.test(x.path)&&x.size<200000).slice(0,80);
+    const newFs = {};
+    await Promise.all(l.map(async f=>{
+      newFs[f.path] = await fetch("https://api.github.com"+getRepoPath()+"/contents/"+encodeURI(f.path)+"?ref="+branch.trim(), {headers: getGhHeaders(true)}).then(r=>r.text());
+    }));
+    setFs(newFs);
+    setOrig({...newFs});
+    if(newFs["index.html"]) setCur("index.html");
+    else if(l.length) setCur(l[0].path);
+    addLog(l.length+" fichiers chargés.", "tool");
+    loadChangelog();
+  };
+
+  const loadChangelog = async () => {
+    try{
+      const res = await fetch("https://api.github.com"+getRepoPath()+"/commits?sha="+branch.trim()+"&per_page=15", {headers: getGhHeaders()});
+      if(!res.ok) return;
+      const commits = await res.json();
+      const list = commits.map(c=>({
+        msg: c.commit.message.split("\n")[0],
+        date: new Date(c.commit.author.date).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}),
+        sha: c.sha.slice(0,7)
+      }));
+      setChangelog(list);
+    }catch(e){}
+  };
+
+  const handleCreateRepo = async () => {
+    if(!newName.trim()) return;
+    const u = await fetch("https://api.github.com/user/repos", {method:"POST", headers:getGhHeaders(), body:JSON.stringify({name:newName, auto_init:true, description:"WebAppIA"})}).then(r=>r.json());
+    await new Promise(r=>setTimeout(r,1500));
+    try{
+      await fetch(`https://api.github.com/repos/${u.full_name}/pages`, {method:"POST", headers:getGhHeaders(), body:JSON.stringify({source:{branch:u.default_branch, path:"/"}})});
+    }catch(e){}
+    setRepo(u.full_name);
+    setBranch(u.default_branch);
+    handleLoad();
+  };
+
+  const handleCommit = async () => {
+    const ch = [...new Set([...Object.keys(fs),...Object.keys(orig)])].filter(p=>fs[p]!==orig[p]);
+    if(!ch.length){ addLog("Rien à publier.", "tool"); return; }
+    setLoading(true);
+    setLoadText("Génération du message de commit par l'IA...");
+    try{
+      const ref = await fetch("https://api.github.com"+getRepoPath()+"/git/ref/heads/"+branch.trim(), {headers: getGhHeaders()}).then(r=>r.json());
+      const latestSha = ref.object.sha;
+      let vnum="v1.0.0";
+      if("index.html" in fs){
+        const m = fs["index.html"].match(/VERSION\s*=\s*["'](v?(\d+)\.(\d+)(?:\.(\d+))?)["']/i);
+        if(m){
+          const maj=parseInt(m[2]), min=parseInt(m[3]), pat=(m[4]?parseInt(m[4]):0)+1;
+          vnum=`v${maj}.${min}.${pat}`;
+          setFs(prev => ({...prev, "index.html": prev["index.html"].replace(m[1], vnum)}));
+        }
+      }
+
+      let commitMsg = "Mise à jour (" + vnum + ")";
+      if (ak.trim() && model) {
+        try {
+          const diffSummary = ch.map(p => `- ${p}`).join("\n");
+          const aiRes = await fetch(url.replace(/\/$/,"")+"/chat/completions", {
+            method: "POST",
+            headers: {Authorization: "Bearer "+ak.trim(), "Content-Type": "application/json"},
+            body: JSON.stringify({
+              model,
+              messages: [
+                {role: "system", content: "Tu génères un message de commit git court, concis et en français (max 60 caractères) décrivant ces modifications de fichiers pour une webapp."},
+                {role: "user", content: "Fichiers modifiés ou ajoutés :\n" + diffSummary}
+              ],
+              max_tokens: 50
+            })
+          });
+          const aiData = await aiRes.json();
+          const generated = aiData.choices?.[0]?.message?.content?.trim();
+          if (generated) {
+            commitMsg = generated.replace(/^["']|["']$/g, "") + " (" + vnum + ")";
+          }
+        } catch (e) {}
+      }
+
+      setLoadText("Publication en cours...");
+      const hc = await fetch("https://api.github.com"+getRepoPath()+"/git/commits/"+latestSha, {headers: getGhHeaders()}).then(r=>r.json());
+      const tree = [];
+      for(const p of ch){
+        if(p in fs){
+          const b = await fetch("https://api.github.com"+getRepoPath()+"/git/blobs", {method:"POST", headers: getGhHeaders(), body: JSON.stringify({content: fs[p], encoding: "utf-8"})}).then(r=>r.json());
+          tree.push({path: p, mode: "100644", type: "blob", sha: b.sha});
+        }else{
+          tree.push({path: p, mode: "100644", type: "blob", sha: null});
+        }
+      }
+      const nt = await fetch("https://api.github.com"+getRepoPath()+"/git/trees", {method:"POST", headers: getGhHeaders(), body: JSON.stringify({base_tree: hc.tree.sha, tree})}).then(r=>r.json());
+      const nc = await fetch("https://api.github.com"+getRepoPath()+"/git/commits", {method:"POST", headers: getGhHeaders(), body: JSON.stringify({message: commitMsg, tree: nt.sha, parents: [latestSha]})}).then(r=>r.json());
+      await fetch("https://api.github.com"+getRepoPath()+"/git/refs/heads/"+branch.trim(), {method:"PATCH", headers: getGhHeaders(), body: JSON.stringify({sha: nc.sha})});
+      setOrig({...fs});
+      addLog(`✔ Publié : ${commitMsg}`, "tool");
+      loadChangelog();
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleListModels = async () => {
+    const r = await fetch(url.replace(/\/$/,"")+"/models", {headers:{Authorization:"Bearer "+ak.trim()}});
+    const j = await r.json();
+    const ids = (j.data||j.models||[]).map(x=>(x.id||x.name||"").replace(/^models\//,""));
+    const bad = /(tts|image|embed|live|audio|vision|robotics|computer|learnlm|aqa|imagen|veo|gemma|native|transcribe|omni|nano|decision|genie|antigravity|research|customtools|lyria)/i;
+    const sorted = ids.filter(n=>/^gemini/.test(n)&&/flash|lite|pro/.test(n)&&!bad.test(n));
+    if(sorted.length){ setModels(sorted); setModel(sorted[0]); }
+  };
+
+  const handleScreenshotChange = (e) => {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      setScreenshot(ev.target.result);
+      setScreenshotName(file.name);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleScreenshotClear = () => {
+    setScreenshot(null);
+    setScreenshotName("");
+  };
+
+  const [msgs, setMsgs] = React.useState([]);
+
+  const runAgentTool = (name, i) => {
+    if(name==="list_files") return Object.keys(fs).join("\n")||"(vide)";
+    if(name==="search") return Object.entries(fs).flatMap(([p,c])=>c.split("\n").map((l,k)=>l.includes(i.query)?`${p}:${k+1}: ${l.trim()}`:null).filter(Boolean)).slice(0,50).join("\n")||"Aucun résultat";
+    if(name==="write_file"){ setFs(prev=>({...prev, [i.path]: i.content})); return "OK"; }
+    if(!(i.path in fs)) return "Erreur: introuvable";
+    if(name==="read_file") return fs[i.path];
+    if(name==="delete_file"){ setFs(prev=>{const cp={...prev}; delete cp[i.path]; return cp;}); return "OK"; }
+    if(name==="str_replace"){
+      const content = fs[i.path];
+      const count = content.split(i.old_str).length - 1;
+      if(count !== 1) return `Erreur: ${count} occ.`;
+      const newContent = content.replace(i.old_str, ()=>i.new_str);
+      setFs(prev=>({...prev, [i.path]: newContent}));
+      return "OK";
+    }
+    return "Inconnu";
+  };
+
+  const handleSendPrompt = async () => {
+    if(!prompt.trim() && !screenshot) return;
+    let uc = prompt;
+    if(screenshot){
+      uc = [{type:"text", text:prompt||"Screenshot :"}, {type:"image_url", image_url:{url:screenshot}}];
+    }
+    addLog(prompt||"[Screenshot]", "u");
+    setPrompt("");
+    handleScreenshotClear();
+    
+    const newMsgs = [...msgs, {role:"user", content:uc}];
+    setMsgs(newMsgs);
+
+    const tools = [
+      {name:"list_files", description:"Liste les fichiers", parameters:{type:"object", properties:{dir:{type:"string"}}, required:[]}},
+      {name:"read_file", description:"Lit un fichier", parameters:{type:"object", properties:{path:{type:"string"}}, required:["path"]}},
+      {name:"write_file", description:"Écrit un fichier", parameters:{type:"object", properties:{path:{type:"string"}, content:{type:"string"}}, required:["path","content"]}},
+      {name:"str_replace", description:"Remplace du texte", parameters:{type:"object", properties:{path:{type:"string"}, old_str:{type:"string"}, new_str:{type:"string"}}, required:["path","old_str","new_str"]}},
+      {name:"delete_file", description:"Supprime", parameters:{type:"object", properties:{path:{type:"string"}}, required:["path"]}},
+      {name:"search", description:"Cherche", parameters:{type:"object", properties:{query:{type:"string"}}, required:["query"]}}
+    ];
+
+    const SYS = "Tu es un agent qui crée et modifie des webapps statiques hébergées sur GitHub Pages. Le projet est un système de fichiers virtuel accessible par tes outils. Explore avant de modifier, préfère str_replace, garde index.html comme point d'entrée, réponds brièvement en français.";
+
+    let currentMsgs = [...newMsgs];
+    for(let k=0; k<20; k++){
+      const res = await fetch(url.replace(/\/$/,"")+"/chat/completions", {
+        method:"POST",
+        headers:{Authorization:"Bearer "+ak.trim(),"Content-Type":"application/json"},
+        body:JSON.stringify({model, messages:[{role:"system", content:SYS}, ...currentMsgs], tools:tools.map(t=>({type:"function", function:t})), tool_choice:"auto"})
+      });
+      const d = await res.json();
+      const m = d.choices[0].message;
+      currentMsgs.push(m);
+      if(m.content) addLog(m.content, "ai");
+      const tc = m.tool_calls || [];
+      if(!tc.length) break;
+      for(const t of tc){
+        let i={}, o;
+        try{ i = JSON.parse(t.function.arguments||"{}"); o = runAgentTool(t.function.name, i); }
+        catch(e){ o = "Erreur: "+e.message; }
+        addLog("🔧 "+t.function.name+" "+(i.path||i.query||""), "tool");
+        currentMsgs.push({role:"tool", tool_call_id:t.id, name:t.function.name, content:String(o)});
+      }
+    }
+    setMsgs(currentMsgs);
+  };
+
+  const fileKeys = [...new Set([...Object.keys(fs),...Object.keys(orig)])].sort();
+  const filteredFiles = fileKeys.filter(p => p.toLowerCase().includes(fileSearch.toLowerCase()));
+
+  return (
+    <div>
+      <Header />
+      <a id="bd" href="#dbgs">🐞 {nerr}</a>
+      <main>
+        <div>
+          <section>
+            <h2>Sauvegarde Locale <button onClick={()=>{ localStorage.removeItem("webappia_autosave_state"); setFs({}); setOrig({}); setCur(null); addLog("Nettoyé.", "tool"); }} style={{float:"right"}}>Nettoyer</button></h2>
+            <small>Résultat courant automatiquement sauvegardé (préfixe <code>webappia_autosave_</code>).</small>
+          </section>
+          <section>
+            <h2>Connexion</h2>
+            <input type="password" placeholder="Token GitHub (repo)" value={gt} onChange={e=>setGt(e.target.value)} />
+            <input value={url} placeholder="URL API compatible OpenAI" onChange={e=>setUrl(e.target.value)} />
+            <input type="password" placeholder="Clé API (Gemini : Google AI Studio)" value={ak} onChange={e=>setAk(e.target.value)} />
+            <input list="ml" value={model} placeholder="Modèle" onChange={e=>setModel(e.target.value)} />
+            <datalist id="ml">{models.map(m=><option key={m} value={m}/>)}</datalist>
+            <button onClick={handleListModels}>Lister les modèles</button>
+            <button onClick={handleListModels}>Tester l’API</button><br/>
+            <small>Stockés uniquement dans ce navigateur (localStorage).</small>
+          </section>
+          <section>
+            <h2>Dépôt</h2>
+            <input placeholder="utilisateur/depot" value={repo} onChange={e=>setRepo(e.target.value)} />
+            <input placeholder="branche (main)" value={branch} onChange={e=>setBranch(e.target.value)} />
+            <button className="p" onClick={handleLoad}>Charger</button><br/>
+            <input placeholder="Nouveau dépôt : nom" value={newName} onChange={e=>setNewName(e.target.value)} style={{marginTop:8}} />
+            <button onClick={handleCreateRepo}>Créer + Pages</button>
+          </section>
+          <section>
+            <h2>Fichiers</h2>
+            <input type="text" placeholder="🔍 Filtrer les fichiers..." value={fileSearch} onChange={e=>setFileSearch(e.target.value)} style={{marginBottom:8, fontSize:12, padding:"4px 8px"}} />
+            <div id="files" style={{maxHeight:220, overflowY:"auto"}}>
+              {filteredFiles.map(p => {
+                const s = !(p in orig) ? "A" : !(p in fs) ? "D" : fs[p] !== orig[p] ? "M" : "";
+                return (
+                  <div key={p} className={p === cur ? "on" : ""} onClick={()=>setCur(p)}>
+                    {s && <b className={s}>{s} </b>}{p}
+                  </div>
+                );
+              })}
+            </div>
+            <div style={{marginTop:8}}>
+              <button className="p" onClick={handleCommit}>Publier (commit)</button>
+              {loading && <div className="loader"><div className="spinner"></div><span>{loadText}</span></div>}
+            </div>
+          </section>
+        </div>
+        <div>
+          <section>
+            <h2>Prompt & Agent IA</h2>
+            <textarea rows="3" placeholder="Ex : modifie la couleur de fond ou ajoute des fonctionnalités" value={prompt} onChange={e=>setPrompt(e.target.value)} />
+            <div style={{display:"flex",gap:6,alignItems:"center",marginBottom:6}}>
+              <input type="file" id="screenshot" accept="image/*" style={{display:"none"}} onChange={handleScreenshotChange} />
+              <button type="button" onClick={()=>document.getElementById("screenshot").click()} style={{margin:0,fontSize:13}}>🖼️ Joindre un screenshot</button>
+              <span style={{fontSize:12,color:"var(--mu)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{screenshotName}</span>
+              {screenshotName && <button type="button" onClick={handleScreenshotClear} style={{margin:0,padding:"2px 6px",fontSize:11}}>✕</button>}
+            </div>
+            <button className="p" onClick={handleSendPrompt}>Envoyer</button>
+            <button onClick={()=>{setMsgs([]); setLogs([]);}}>Nouvelle conversation</button>
+            <div id="log">
+              {logs.map((l,idx)=><p key={idx} className={l.cls}>{l.text}</p>)}
+            </div>
+          </section>
+          <section className="pv-sec">
+            <h2>Aperçu <button onClick={updatePreview} style={{float:"right",margin:0}}>Recharger</button></h2>
+            <iframe id="pv" sandbox="allow-scripts allow-forms allow-modals allow-same-origin"></iframe>
+          </section>
+          <EditorComponent cur={cur} fs={fs} onContentChange={(path, val)=>setFs(prev=>({...prev, [path]: val}))} />
+          <section>
+            <h2>Changelog (15 derniers commits) <span style={{float:"right"}}><button onClick={loadChangelog} style={{margin:0,padding:"2px 6px",fontSize:12}}>Actualiser</button></span></h2>
+            <div id="changelog">
+              {changelog.length === 0 ? <small style={{color:"var(--mu)"}}>Chargez un dépôt pour afficher le changelog.</small> : 
+                changelog.map((c, idx)=>(
+                  <div key={idx} className="commit-item">
+                    <span className="commit-msg">{c.msg}</span>
+                    <span className="commit-meta"><code>{c.sha}</code> · {c.date}</span>
+                  </div>
+                ))
+              }
+            </div>
+          </section>
+          <DebugSection />
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function DebugSection() {
+  const [debugs, setDebugs] = React.useState([]);
+
+  React.useEffect(()=>{
+    const handler = e => setDebugs([...e.detail.D]);
+    window.addEventListener("webappia:dbg", handler);
+    return () => window.removeEventListener("webappia:dbg", handler);
+  },[]);
+
+  const copyD = () => {
+    const t = debugs.map(x=>`[${x.time}] [${x.tag}] ${x.msg}`).join("\n");
+    navigator.clipboard.writeText(t);
+  };
+
+  const clearD = () => { setDebugs([]); };
+
+  return (
+    <section id="dbgs">
+      <h2>Debug <span style={{float:"right"}}><button onClick={copyD} style={{margin:"0 4px 0 0",padding:"2px 6px",fontSize:12}}>Copier</button><button onClick={clearD} style={{margin:0,padding:"2px 6px",fontSize:12}}>Vider</button></span></h2>
+      <div id="dbg">
+        {debugs.map((d,idx)=>(
+          <div key={idx} className={"d "+d.cls}>
+            <span className="time">{d.time}</span>
+            <span className="tag">{d.tag}</span>
+            <span className="msg">{d.msg}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
